@@ -8,16 +8,16 @@ module
 public import AInfinity.CompositionGather
 public import AInfinity.FunctorComposition.Defs
 
-/-! # Associativity of the composition of composable multilinear maps
+/-! # Associativity of the composition of functor-shaped maps
 
-This file proves the three rules relating the composites Φ ∘ F (`ComposableMultilinearMap.comp`)
-and Φ ∘ (F | D) (`ComposableMultilinearMap.compMarked`), for an arbitrary composable multilinear
+This file proves the three rules relating the composites Φ ∘ F (`FunctorShaped.comp`)
+and Φ ∘ (F | D) (`FunctorShaped.compMarked`), for an arbitrary functor-shaped
 map Φ:
 
-* (AS) `(Φ ∘ G) ∘ F = Φ ∘ (G ∘ F)` (`ComposableMultilinearMap.comp_assoc`);
-* (L) `(Φ ∘ (G | E)) ∘ F = Φ ∘ (G ∘ F | E ∘ F)` (`ComposableMultilinearMap.compMarked_comp`);
+* (AS) `(Φ ∘ G) ∘ F = Φ ∘ (G ∘ F)` (`FunctorShaped.comp_assoc`);
+* (L) `(Φ ∘ (G | E)) ∘ F = Φ ∘ (G ∘ F | E ∘ F)` (`FunctorShaped.compMarked_comp`);
 * (R) `(Φ ∘ G) ∘ (F | D) = Φ ∘ (G ∘ F | G ∘ (F | D))`
-  (`ComposableMultilinearMap.comp_compMarked`).
+  (`FunctorShaped.comp_compMarked`).
 
 The rules (L) and (R) are the derivatives of (AS) in its middle and in its inner argument: they
 are the coefficients of ε in (AS) for G + εE and for F + εD. All three are sums of one identity
@@ -30,37 +30,37 @@ a term is described either by a composition c of `n` and a composition of `c.len
 
 Two cases are used in `AInfinity.FunctorComposition.Basic`: for A∞-functor data Φ, (AS) is the
 associativity of the composition of A∞-functors; and (AS), (L) and (R), together with the unit
-laws of `AInfinity.ComposableMultilinearMap`, show that the composite of two A∞-functors satisfies
+laws of `AInfinity.FunctorShaped`, show that the composite of two A∞-functors satisfies
 the A∞-functor equations.
 
 ## Main definitions
 
-* `AInfinityTheory.ComposableMultilinearMap.blockCompTerm`: a term E(P, …, P) on a block of a
+* `AInfinityTheory.FunctorShaped.blockCompTerm`: a term E(P, …, P) on a block of a
   composition.
-* `AInfinityTheory.ComposableMultilinearMap.groupedTerm`,
-  `AInfinityTheory.ComposableMultilinearMap.blockwiseTerm`: the two descriptions of a term with
+* `AInfinityTheory.FunctorShaped.groupedTerm`,
+  `AInfinityTheory.FunctorShaped.blockwiseTerm`: the two descriptions of a term with
   three levels.
 
 ## Main results
 
-* `AInfinityTheory.ComposableMultilinearMap.groupedTerm_eq_blockwiseTerm`: the two descriptions
+* `AInfinityTheory.FunctorShaped.groupedTerm_eq_blockwiseTerm`: the two descriptions
   of a term agree.
-* `AInfinityTheory.ComposableMultilinearMap.comp_assoc`,
-  `AInfinityTheory.ComposableMultilinearMap.compMarked_comp`,
-  `AInfinityTheory.ComposableMultilinearMap.comp_compMarked`: the rules (AS), (L) and (R).
+* `AInfinityTheory.FunctorShaped.comp_assoc`,
+  `AInfinityTheory.FunctorShaped.compMarked_comp`,
+  `AInfinityTheory.FunctorShaped.comp_compMarked`: the rules (AS), (L) and (R).
 
 ## Implementation notes
 
 The two descriptions of a term are compared in the type `GradedLinearQuiver.Total` of all
 morphisms, in which a morphism is bundled with its source, target and degree. There, transports
-are invisible, and the congruence `ComposableMultilinearMap.total_map_congr` only compares arities
+are invisible, and the congruence `FunctorShaped.total_map_congr` only compares arities
 and inputs. The comparison descends through the three levels to one equality of positions of
 inputs, `Composition.gather_embedding_sigmaCompositionAux_embedding`. No equality of objects or of
 degrees is stated.
 
 Each rule is first proved as an equality of sums of terms in an arbitrary degree `d`
 (`sum_compTerm_comp`, `sum_compTerm_compMarked`, `sum_compTerm_comp_pick`). The two sides of a
-rule are composable multilinear maps over `(χ.comp ψ).comp φ` and over `χ.comp (ψ.comp φ)`: these
+rule are functor-shaped maps over `(χ.comp ψ).comp φ` and over `χ.comp (ψ.comp φ)`: these
 are equal by `rfl`, but not syntactically, and sums in the two hom spaces cannot be manipulated
 together.
 
@@ -81,7 +81,7 @@ open GradedLinearQuiver
 
 variable {n : ℕ}
 
-namespace ComposableMultilinearMap
+namespace FunctorShaped
 
 variable {β β' β'' β''' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β'] [Grading β']
   [AddCommGroup β''] [Grading β''] [AddCommGroup β'''] [Grading β'''] {R : Type*} [Semiring R]
@@ -97,12 +97,12 @@ section Terms
 variable {X : Fin (n + 1) → Obj} {deg : Fin n → β}
 
 /-- The term E_k(P₁(…), …, P_k(…)) on the `l`-th block of a composition `e` of `n`, indexed by a
-composition `τ` of that block into k blocks and a choice `P` of a composable multilinear map for
+composition `τ` of that block into k blocks and a choice `P` of a functor-shaped map for
 each of them, as the `l`-th input of an outer map, in any degree `d` equal to its degree. -/
-def blockCompTerm (E : ComposableMultilinearMap R g ψ t)
+def blockCompTerm (E : FunctorShaped R g ψ t)
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (e : Composition n) (l : Fin e.length)
     (τ : Composition (e.blocksFun l))
-    (P : Fin τ.length → Σ u : ℤ, ComposableMultilinearMap R f φ u) (d : β'')
+    (P : Fin τ.length → Σ u : ℤ, FunctorShaped R f φ u) (d : β'')
     (hd : ψ (targetDeg t fun q ↦
       φ (targetDeg (P q).1 fun i ↦ deg (e.embedding l (τ.embedding q i)))) = d) :
     ComposableHom β'' R (fun k ↦ g (f (X (e.boundary k)))) l d :=
@@ -116,10 +116,10 @@ variable [NeZero n]
 /-- The term Φ(Q₁(P(…), …, P(…)), …, Q_k(P(…), …, P(…))) described by a composition `c` of `n`
 into the inputs of the innermost maps, chosen by `P`, and a composition `c'` of `c.length` into
 the inputs of the middle maps, chosen by `Q`. -/
-def groupedTerm (Φ : ComposableMultilinearMap R h χ s)
+def groupedTerm (Φ : FunctorShaped R h χ s)
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (c : Composition n)
-    (c' : Composition c.length) (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u)
-    (Q : Fin c'.length → Σ u : ℤ, ComposableMultilinearMap R g ψ u) (d₀ : β''')
+    (c' : Composition c.length) (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u)
+    (Q : Fin c'.length → Σ u : ℤ, FunctorShaped R g ψ u) (d₀ : β''')
     (hd₀ : χ (targetDeg s fun l ↦ ψ (targetDeg (Q l).1 fun q ↦
       φ (targetDeg (P (c'.embedding l q)).1 fun i ↦
         deg (c.embedding (c'.embedding l q) i)))) = d₀) (d : β''') (hd : d₀ = d) :
@@ -131,11 +131,11 @@ def groupedTerm (Φ : ComposableMultilinearMap R h χ s)
 /-- The term Φ(Q₁(P(…), …, P(…)), …, Q_k(P(…), …, P(…))) described by a composition `e` of `n`
 into the inputs of the middle maps, chosen by `Q`, and a composition `τ l` of each of its blocks
 into the inputs of the innermost maps, chosen by `P`. -/
-def blockwiseTerm (Φ : ComposableMultilinearMap R h χ s)
+def blockwiseTerm (Φ : FunctorShaped R h χ s)
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (e : Composition n)
     (τ : ∀ l : Fin e.length, Composition (e.blocksFun l))
-    (P : ∀ l, Fin (τ l).length → Σ u : ℤ, ComposableMultilinearMap R f φ u)
-    (Q : Fin e.length → Σ u : ℤ, ComposableMultilinearMap R g ψ u) (dl : Fin e.length → β'')
+    (P : ∀ l, Fin (τ l).length → Σ u : ℤ, FunctorShaped R f φ u)
+    (Q : Fin e.length → Σ u : ℤ, FunctorShaped R g ψ u) (dl : Fin e.length → β'')
     (hdl : ∀ l, ψ (targetDeg (Q l).1 fun q ↦
       φ (targetDeg (P l q).1 fun i ↦ deg (e.embedding l ((τ l).embedding q i)))) = dl l)
     (d : β''') (hd : χ (targetDeg s dl) = d) :
@@ -155,7 +155,7 @@ variable {X : Fin (n + 1) → Obj} {deg : Fin n → β} (a : ∀ i : Fin n, Comp
 /-- The value of `D` on a block of `c`, inside the `l`-th group of blocks given by `c'`, is its
 value on the corresponding block of `c.sigmaCompositionAux c'`, inside the `l`-th block of
 `c.gather c'`. -/
-lemma total_blockMap_embedding (D : ComposableMultilinearMap R f φ t) (l : Fin c'.length)
+lemma total_blockMap_embedding (D : FunctorShaped R f φ t) (l : Fin c'.length)
     (q : Fin (c'.blocksFun l)) :
     Total.of (D.blockMap a c (c'.embedding l q)) =
       Total.of (D.blockMap
@@ -170,8 +170,8 @@ lemma total_blockMap_embedding (D : ComposableMultilinearMap R f φ t) (l : Fin 
 
 /-- The value of `E` on the values of the maps chosen by `P` on the `l`-th group, given by `c'`,
 of blocks of `c` is a term on the `l`-th block of `c.gather c'`. -/
-lemma total_blockMap_blockMap (E : ComposableMultilinearMap R g ψ t)
-    (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u) (l : Fin c'.length)
+lemma total_blockMap_blockMap (E : FunctorShaped R g ψ t)
+    (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u) (l : Fin c'.length)
     (d : β'') (hd : _) :
     Total.of (E.blockMap (fun l ↦ (P l).2.blockMap a c l) c' l) =
       Total.of (E.blockCompTerm a (c.gather c') (l.cast (c.length_gather c').symm)
@@ -186,9 +186,9 @@ variable [NeZero n]
 /-- The two descriptions of a term Φ(Q(P, …, P), …, Q(P, …, P)) agree: the term described by `c`
 and `c'` is the term described by the image `c.gather c'` and `c.sigmaCompositionAux c'` of
 `(c, c')` under `Composition.sigmaEquivSigmaPi`. -/
-theorem total_groupedTerm (Φ : ComposableMultilinearMap R h χ s)
-    (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u)
-    (Q : Fin c'.length → Σ u : ℤ, ComposableMultilinearMap R g ψ u) (d₀ : β''') (hd₀ : _)
+theorem total_groupedTerm (Φ : FunctorShaped R h χ s)
+    (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u)
+    (Q : Fin c'.length → Σ u : ℤ, FunctorShaped R g ψ u) (d₀ : β''') (hd₀ : _)
     (d : β''') (hd : d₀ = d) (dl : Fin (c.gather c').length → β'') (hdl : _) (d' : β''')
     (hd' : _) :
     Total.of (Φ.groupedTerm a c c' P Q d₀ hd₀ d hd) =
@@ -201,9 +201,9 @@ theorem total_groupedTerm (Φ : ComposableMultilinearMap R h χ s)
   exact total_blockMap_blockMap a c c' (Q l).2 P l _ _
 
 /-- The two descriptions of a term Φ(Q(P, …, P), …, Q(P, …, P)) agree. -/
-theorem groupedTerm_eq_blockwiseTerm (Φ : ComposableMultilinearMap R h χ s)
-    (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u)
-    (Q : Fin c'.length → Σ u : ℤ, ComposableMultilinearMap R g ψ u) (d₀ : β''') (hd₀ : _)
+theorem groupedTerm_eq_blockwiseTerm (Φ : FunctorShaped R h χ s)
+    (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u)
+    (Q : Fin c'.length → Σ u : ℤ, FunctorShaped R g ψ u) (d₀ : β''') (hd₀ : _)
     (d : β''') (hd : d₀ = d) (dl : Fin (c.gather c').length → β'') (hdl : _) (hd' : _) :
     Φ.groupedTerm a c c' P Q d₀ hd₀ d hd =
       Φ.blockwiseTerm a (c.gather c') (c.sigmaCompositionAux c')
@@ -220,32 +220,32 @@ section Expand
 
 variable {X : Fin (n + 1) → Obj} {deg : Fin n → β} (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
 
-lemma compTerm_congr [NeZero n] (Φ : ComposableMultilinearMap R g ψ s) (c : Composition n)
-    {P P' : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u} (hP : P = P') (d : β'')
+lemma compTerm_congr [NeZero n] (Φ : FunctorShaped R g ψ s) (c : Composition n)
+    {P P' : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u} (hP : P = P') (d : β'')
     (hd : _) : Φ.compTerm a c P d hd = Φ.compTerm a c P' d (hP ▸ hd) := by
   subst hP
   rfl
 
-lemma blockwiseTerm_congr [NeZero n] (Φ : ComposableMultilinearMap R h χ s) (e : Composition n)
+lemma blockwiseTerm_congr [NeZero n] (Φ : FunctorShaped R h χ s) (e : Composition n)
     (τ : ∀ l : Fin e.length, Composition (e.blocksFun l))
-    {P P' : ∀ l, Fin (τ l).length → Σ u : ℤ, ComposableMultilinearMap R f φ u} (hP : P = P')
-    {Q Q' : Fin e.length → Σ u : ℤ, ComposableMultilinearMap R g ψ u} (hQ : Q = Q')
+    {P P' : ∀ l, Fin (τ l).length → Σ u : ℤ, FunctorShaped R f φ u} (hP : P = P')
+    {Q Q' : Fin e.length → Σ u : ℤ, FunctorShaped R g ψ u} (hQ : Q = Q')
     (dl : Fin e.length → β'') (hdl : _) (d : β''') (hd : _) :
     Φ.blockwiseTerm a e τ P Q dl hdl d hd =
       Φ.blockwiseTerm a e τ P' Q' dl (hP ▸ hQ ▸ hdl) d hd := by
   subst hP hQ
   rfl
 
-lemma blockCompTerm_congr (E : ComposableMultilinearMap R g ψ t) (e : Composition n)
+lemma blockCompTerm_congr (E : FunctorShaped R g ψ t) (e : Composition n)
     (l : Fin e.length) (τ : Composition (e.blocksFun l))
-    {P P' : Fin τ.length → Σ u : ℤ, ComposableMultilinearMap R f φ u} (hP : P = P') (d : β'')
+    {P P' : Fin τ.length → Σ u : ℤ, FunctorShaped R f φ u} (hP : P = P') (d : β'')
     (hd : _) : E.blockCompTerm a e l τ P d hd = E.blockCompTerm a e l τ P' d (hP ▸ hd) := by
   subst hP
   rfl
 
 /-- The value of E ∘ F on a block of a composition `e` of `n`, as a sum over the compositions of
 that block. -/
-lemma blockMap_comp (E : ComposableMultilinearMap R g ψ t) (F : ComposableMultilinearMap R f φ 1)
+lemma blockMap_comp (E : FunctorShaped R g ψ t) (F : FunctorShaped R f φ 1)
     (e : Composition n) (l : Fin e.length) :
     (E.comp F).blockMap a e l =
       ∑ τ : Composition (e.blocksFun l), E.blockCompTerm a e l τ (fun _ ↦ ⟨1, F⟩) _
@@ -257,8 +257,8 @@ lemma blockMap_comp (E : ComposableMultilinearMap R g ψ t) (F : ComposableMulti
 
 /-- The value of Φ ∘ (F | D) on a block of a composition `e` of `n`, as a signed sum over the
 compositions of that block with one marked block. -/
-lemma blockMap_compMarked (Φ : ComposableMultilinearMap R g ψ s)
-    (F : ComposableMultilinearMap R f φ 1) (D : ComposableMultilinearMap R f φ 2)
+lemma blockMap_compMarked (Φ : FunctorShaped R g ψ s)
+    (F : FunctorShaped R f φ 1) (D : FunctorShaped R f φ 2)
     (hu : s + 1 = u) (e : Composition n) (l : Fin e.length) :
     (Φ.compMarked F D hu).blockMap a e l =
       ∑ τ : Composition (e.blocksFun l), ∑ q : Fin τ.length,
@@ -275,8 +275,8 @@ lemma blockMap_compMarked (Φ : ComposableMultilinearMap R g ψ s)
 variable [NeZero n]
 
 /-- A term of (Φ ∘ G) ∘ P, as a sum over the compositions of its number of blocks. -/
-lemma compTerm_comp (Φ : ComposableMultilinearMap R h χ s) (G : ComposableMultilinearMap R g ψ 1)
-    (c : Composition n) (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u)
+lemma compTerm_comp (Φ : FunctorShaped R h χ s) (G : FunctorShaped R g ψ 1)
+    (c : Composition n) (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u)
     (d : β''') (hd : _) :
     (Φ.comp G).compTerm a c P d hd =
       ∑ c' : Composition c.length, Φ.groupedTerm a c c' P (fun _ ↦ ⟨1, G⟩) _
@@ -289,10 +289,10 @@ lemma compTerm_comp (Φ : ComposableMultilinearMap R h χ s) (G : ComposableMult
 
 /-- A term of (Φ ∘ (G | E)) ∘ P, as a signed sum over the compositions of its number of blocks
 with one marked block. -/
-lemma compTerm_compMarked (Φ : ComposableMultilinearMap R h χ s)
-    (G : ComposableMultilinearMap R g ψ 1) (E : ComposableMultilinearMap R g ψ 2)
+lemma compTerm_compMarked (Φ : FunctorShaped R h χ s)
+    (G : FunctorShaped R g ψ 1) (E : FunctorShaped R g ψ 2)
     (hu : s + 1 = u) (c : Composition n)
-    (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u) (d : β''') (hd : _) :
+    (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u) (d : β''') (hd : _) :
     (Φ.compMarked G E hu).compTerm a c P d hd =
       ∑ c' : Composition c.length, ∑ m : Fin c'.length,
         tailSign (fun l ↦ φ (targetDeg (P l).1 fun i ↦ deg (c.embedding l i)))
@@ -308,9 +308,9 @@ lemma compTerm_compMarked (Φ : ComposableMultilinearMap R h χ s)
   rfl
 
 /-- A term of Φ ∘ (Q ∘ F), as a sum over the compositions of its blocks. -/
-lemma compTerm_comp_right (Φ : ComposableMultilinearMap R h χ s)
-    (F : ComposableMultilinearMap R f φ 1) (e : Composition n)
-    (Q : Fin e.length → Σ u : ℤ, ComposableMultilinearMap R g ψ u) (d : β''') (hd : _) :
+lemma compTerm_comp_right (Φ : FunctorShaped R h χ s)
+    (F : FunctorShaped R f φ 1) (e : Composition n)
+    (Q : Fin e.length → Σ u : ℤ, FunctorShaped R g ψ u) (d : β''') (hd : _) :
     Φ.compTerm a e (fun l ↦ ⟨(Q l).1, (Q l).2.comp F⟩) d hd =
       ∑ τ : ∀ l : Fin e.length, Composition (e.blocksFun l),
         Φ.blockwiseTerm a e τ (fun _ _ ↦ ⟨1, F⟩) Q
@@ -325,8 +325,8 @@ end Expand
 
 section Assoc
 
-variable (Φ : ComposableMultilinearMap R h χ s) (G : ComposableMultilinearMap R g ψ 1)
-  (F : ComposableMultilinearMap R f φ 1)
+variable (Φ : FunctorShaped R h χ s) (G : FunctorShaped R g ψ 1)
+  (F : FunctorShaped R f φ 1)
 
 /-- The terms of (Φ ∘ G) ∘ F and of Φ ∘ (G ∘ F) are the same, reindexed along
 `Composition.sigmaEquivSigmaPi`. -/
@@ -342,7 +342,7 @@ lemma sum_compTerm_comp [NeZero n] {X : Fin (n + 1) → Obj} {deg : Fin n → β
   exact Fintype.sum_equiv (Composition.sigmaEquivSigmaPi n) _ _ fun σ ↦
     groupedTerm_eq_blockwiseTerm a σ.1 σ.2 Φ _ _ _ _ _ _ _ _ _
 
-/-- (AS): the composition of composable multilinear maps is associative. -/
+/-- (AS): the composition of functor-shaped maps is associative. -/
 theorem comp_assoc : (Φ.comp G).comp F = Φ.comp (G.comp F) := by
   ext n _ X deg a j hj
   exact (comp_map_v_apply _ F a hj).trans ((sum_compTerm_comp Φ G F a _ _ _).trans
@@ -354,8 +354,8 @@ end Assoc
 
 section MarkedLeft
 
-variable (Φ : ComposableMultilinearMap R h χ s) (G : ComposableMultilinearMap R g ψ 1)
-  (E : ComposableMultilinearMap R g ψ 2) (F : ComposableMultilinearMap R f φ 1)
+variable (Φ : FunctorShaped R h χ s) (G : FunctorShaped R g ψ 1)
+  (E : FunctorShaped R g ψ 2) (F : FunctorShaped R f φ 1)
 
 omit [GradedLinearQuiver β''' R Obj'''] in
 lemma pick_comp (b : Bool) :
@@ -418,8 +418,8 @@ end MarkedLeft
 
 section MarkedRight
 
-variable (Φ : ComposableMultilinearMap R h χ s) (G : ComposableMultilinearMap R g ψ 1)
-  (F : ComposableMultilinearMap R f φ 1) (D : ComposableMultilinearMap R f φ 2)
+variable (Φ : FunctorShaped R h χ s) (G : FunctorShaped R g ψ 1)
+  (F : FunctorShaped R f φ 1) (D : FunctorShaped R f φ 2)
   {X : Fin (n + 1) → Obj} {deg : Fin n → β} (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
 
 variable (e : Composition n)
@@ -575,6 +575,6 @@ theorem comp_compMarked (hu : s + 1 = u) :
 
 end MarkedRight
 
-end ComposableMultilinearMap
+end FunctorShaped
 
 end AInfinityTheory

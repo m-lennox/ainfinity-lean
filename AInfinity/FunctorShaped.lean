@@ -9,66 +9,74 @@ public import Mathlib.Algebra.Module.BigOperators
 public import AInfinity.AInfinityCategoryStruct
 public import AInfinity.Composition
 
-/-! # Composable multilinear maps
+/-! # Functor-shaped maps
 
 Fix a map on objects `obj : Obj → Obj'` between graded `R`-linear quivers and a homomorphism of
-gradings `degMap : β →+ᵍ β'`. A composable multilinear map Φ over `obj` and `degMap` consists of,
+gradings `degMap : β →+ᵍ β'`. A functor-shaped map Φ over `obj` and `degMap` consists of,
 for each n ≥ 1 and each composable string of objects X₀, …, Xₙ, a graded multilinear map
 $$\Phi_n : \operatorname{Hom}(X_0, X_1) \otimes \dots \otimes \operatorname{Hom}(X_{n-1}, X_n)
   \to \operatorname{Hom}(\operatorname{obj} X_0, \operatorname{obj} X_n)$$
 of degree (s - n) · 1, for a fixed integer `s`. No relations are imposed.
 
-In reduced degrees ‖a‖ = |a| - 1, the component Φₙ has degree s - 1 for every n: a composable
-multilinear map is the family of Taylor coefficients of a map of degree s - 1 between bar
-constructions, along the map `obj` on objects. The structure maps of A∞-theory are of this form:
+In reduced degrees ‖a‖ = |a| - 1, the component Φₙ has degree s - 1 for every n: a functor-shaped
+map is the family of Taylor coefficients of a map of degree s - 1 between bar constructions,
+along the map `obj` on objects. The name records that Φ has the shape of the components of an
+A∞-functor, with the degree `s` left free. The structure maps of A∞-theory are of this form:
 
-* the components φₙ of an A∞-functor `F`, of degree 1 - n, are a composable multilinear map
+* the components φₙ of an A∞-functor `F`, of degree 1 - n, are a functor-shaped map
   with `s = 1` over `F.obj` and `F.degMap`
   (`AInfinityTheory.AInfinityFunctorData.homMap`);
-* the higher compositions mₙ of an A∞-category, of degree 2 - n, are a composable multilinear
+* the higher compositions mₙ of an A∞-category, of degree 2 - n, are a functor-shaped
   map with `s = 2` over the identity
-  (`AInfinityTheory.AInfinityCategoryStruct.toComposableMultilinearMap`);
+  (`AInfinityTheory.AInfinityCategoryStruct.toFunctorShaped`);
 * for an A∞-functor `F` to an A∞-category with operations m', both sides m' ∘ F and F ∘ m of
-  the A∞-functor equation are composable multilinear maps with `s = 2` over `F.obj` and
+  the A∞-functor equation are functor-shaped maps with `s = 2` over `F.obj` and
   `F.degMap`.
 
 The last example is the reason why the maps `obj` and `degMap` are parameters of the type, and not
-fields: composable multilinear maps of different degrees `s` over the same `obj` and `degMap` can
-be fed to the same outer map, see `AInfinityTheory.ComposableMultilinearMap.compMarked` in
+fields: functor-shaped maps of different degrees `s` over the same `obj` and `degMap` can
+be fed to the same outer map, see `AInfinityTheory.FunctorShaped.compMarked` in
 `AInfinity.FunctorComposition.Defs`.
+
+In the literature, with the grading convention of Seidel's *Fukaya categories and
+Picard–Lefschetz theory*, a functor-shaped map of degree `s` is a Hochschild cochain of degree `s`
+with coefficients in the target pulled back along `obj`, without a component of length zero. No
+bimodule structure is fixed. The composite Φ ∘ F is the pullback of Φ along `F`, and the marked
+composite Φ ∘ (F | D) is a brace operation. Seidel's pre-natural transformations and
+Lyubashenko's (f, g)-coderivations are the same kind of data between two fixed functors.
 
 ## Main definitions
 
-* `AInfinityTheory.ComposableMultilinearMap R obj degMap s`: a composable multilinear map.
-* `AInfinityTheory.ComposableMultilinearMap.blockMap`: the value of a composable multilinear map
+* `AInfinityTheory.FunctorShaped R obj degMap s`: a functor-shaped map.
+* `AInfinityTheory.FunctorShaped.blockMap`: the value of a functor-shaped map
   on a block of a composition.
-* `AInfinityTheory.ComposableMultilinearMap.applyBlocks`: a composable multilinear map applied to
+* `AInfinityTheory.FunctorShaped.applyBlocks`: a functor-shaped map applied to
   a composable string of morphisms along a composition.
-* `AInfinityTheory.ComposableMultilinearMap.compTerm`: the term Φₖ(P₁(…), …, Pₖ(…)) of a
+* `AInfinityTheory.FunctorShaped.compTerm`: the term Φₖ(P₁(…), …, Pₖ(…)) of a
   composite, for a composition into k blocks and a choice `P` of a map for each block.
-* `AInfinityTheory.ComposableMultilinearMap.comp`: the composite Φ ∘ F, with components
+* `AInfinityTheory.FunctorShaped.comp`: the composite Φ ∘ F, with components
   $$(\Phi \circ F)_n(a_1, \dots, a_n) = \sum_{k \ge 1} \sum_{i_1 + \dots + i_k = n}
     \Phi_k(F_{i_1}(a_1, \dots, a_{i_1}), \dots, F_{i_k}(a_{n-i_k+1}, \dots, a_n)).$$
   It is linear in Φ, and polynomial in `F`: its term Φₖ(F, …, F) is k-linear. For the operations
   m' of an A∞-category, m' ∘ F is the right-hand side of the A∞-functor equation of `F`.
-* `AInfinityTheory.ComposableMultilinearMap.id`: the identity, with `s = 1`: its unary component
+* `AInfinityTheory.FunctorShaped.id`: the identity, with `s = 1`: its unary component
   is the identity and its other components vanish.
-* `AInfinityTheory.AInfinityCategoryStruct.toComposableMultilinearMap`: the operations mₙ of an
-  A∞-category structure, as a composable multilinear map with `s = 2`.
+* `AInfinityTheory.AInfinityCategoryStruct.toFunctorShaped`: the operations mₙ of an
+  A∞-category structure, as a functor-shaped map with `s = 2`.
 
-Composable multilinear maps over `obj` and `degMap` of a fixed degree `s` form an additive
+Functor-shaped maps over `obj` and `degMap` of a fixed degree `s` form an additive
 commutative group, with componentwise operations.
 
 ## Main results
 
-* `AInfinityTheory.ComposableMultilinearMap.total_map_congr`: congruence for the components of a
-  composable multilinear map in the type of all morphisms. Only the arities and the inputs are
+* `AInfinityTheory.FunctorShaped.total_map_congr`: congruence for the components of a
+  functor-shaped map in the type of all morphisms. Only the arities and the inputs are
   compared.
-* `AInfinityTheory.ComposableMultilinearMap.comp_map_v_apply`: the value of Φ ∘ F, as a sum of
+* `AInfinityTheory.FunctorShaped.comp_map_v_apply`: the value of Φ ∘ F, as a sum of
   terms.
-* `AInfinityTheory.ComposableMultilinearMap.comp_id`: `Φ ∘ 𝟙 = Φ`. Only the composition of `n`
+* `AInfinityTheory.FunctorShaped.comp_id`: `Φ ∘ 𝟙 = Φ`. Only the composition of `n`
   into blocks of size one contributes to the composite.
-* `AInfinityTheory.ComposableMultilinearMap.id_comp`: `𝟙 ∘ F = F`. Only the composition of `n`
+* `AInfinityTheory.FunctorShaped.id_comp`: `𝟙 ∘ F = F`. Only the composition of `n`
   with a single block contributes to the composite.
 
 ## Implementation notes
@@ -82,13 +90,13 @@ The inputs of Φₙ are graded by `β` and its output by `β'`, so the output fa
 
 Composites of maps on objects are written `fun X ↦ g (f X)` and the identity `fun X ↦ X`, so that
 they reduce when applied. The laws `GradingHom.comp_id`, `GradingHom.id_comp` and
-`GradingHom.comp_assoc` hold by `rfl`, so composable multilinear maps over both sides of these
+`GradingHom.comp_assoc` hold by `rfl`, so functor-shaped maps over both sides of these
 laws have the same type. For instance, the two sides of the unit law `comp_id` are over
 `fun X ↦ f X` and `φ.comp (GradingHom.id β)`, and over `f` and `φ`, so `comp_id` and `id_comp` are
 equalities in one type and can be used to rewrite.
 
 A term of a composite is described by a composition `c` of `n` and a choice
-`P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u` of a composable multilinear map,
+`P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u` of a functor-shaped map,
 together with its degree, for each block of `c`. For Φ ∘ F the choice is constant; the marked
 composite Φ ∘ (F | D) of `AInfinity.FunctorComposition.Defs` chooses `D` on one block.
 
@@ -96,7 +104,7 @@ Terms are defined in any degree `d` equal to their degree, with a proof of the e
 argument, as for `stasheffTerm`. Every definition that transports along equalities of objects or
 degrees is stated so that the endpoints of `homCongr` are syntactically those of its type. Then
 `simp` removes the transport from under `GradedLinearQuiver.Total.of`, and two descriptions of a
-term are compared with `ComposableMultilinearMap.total_map_congr`.
+term are compared with `FunctorShaped.total_map_congr`.
 -/
 
 @[expose] public section
@@ -109,12 +117,12 @@ open GradedLinearQuiver
 
 variable {n : ℕ}
 
-/-- A composable multilinear map Φ over a map on objects `obj` and a homomorphism of gradings
+/-- A functor-shaped map Φ over a map on objects `obj` and a homomorphism of gradings
 `degMap`: for each n ≥ 1 and each composable string of objects X₀, …, Xₙ, a multilinear map
 Φₙ : Hom(X₀, X₁) ⊗ ⋯ ⊗ Hom(Xₙ₋₁, Xₙ) → Hom(obj X₀, obj Xₙ) of degree (s - n) · 1. In reduced
 degrees, every Φₙ has degree s - 1. The components of A∞-functors are the case `s = 1` and the
 operations of A∞-categories are the case `s = 2`. No relations are imposed. -/
-structure ComposableMultilinearMap (R : Type*) [Semiring R] {β β' : Type*} [AddCommGroup β]
+structure FunctorShaped (R : Type*) [Semiring R] {β β' : Type*} [AddCommGroup β]
     [Grading β] [AddCommGroup β'] [Grading β'] {Obj Obj' : Type*} [GradedLinearQuiver β R Obj]
     [GradedLinearQuiver β' R Obj'] (obj : Obj → Obj') (degMap : β →+ᵍ β') (s : ℤ) where
   /-- The components Φₙ, of degree (s - n) · 1, landing in the hom spaces of the target in the
@@ -124,7 +132,7 @@ structure ComposableMultilinearMap (R : Type*) [Semiring R] {β β' : Type*} [Ad
       (fun b : β ↦ (obj (X 0) →ᵍ[R] obj (X (Fin.last n))) (degMap b))
       ((s - n : ℤ) • degOne)
 
-namespace ComposableMultilinearMap
+namespace FunctorShaped
 
 variable {β β' β'' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β'] [Grading β']
   [AddCommGroup β''] [Grading β''] {R : Type*} [Semiring R] {Obj Obj' Obj'' : Type*}
@@ -134,10 +142,10 @@ section Basic
 
 variable {obj : Obj → Obj'} {degMap : β →+ᵍ β'} {s : ℤ}
 
-/-- Two composable multilinear maps are equal if their components agree on all composable
+/-- Two functor-shaped maps are equal if their components agree on all composable
 strings of inputs. -/
 @[ext]
-lemma ext {Φ Ψ : ComposableMultilinearMap R obj degMap s}
+lemma ext {Φ Ψ : FunctorShaped R obj degMap s}
     (h : ∀ {n : ℕ} [NeZero n] {X : Fin (n + 1) → Obj} {deg : Fin n → β}
       (a : ∀ i, ComposableHom β R X i (deg i)) {j : β} (hj : targetDeg s deg = j),
       (Φ.map X).v deg j hj a = (Ψ.map X).v deg j hj a) : Φ = Ψ := by
@@ -147,10 +155,10 @@ lemma ext {Φ Ψ : ComposableMultilinearMap R obj degMap s}
   funext n _ X
   exact GradedMultilinearMap.ext fun deg j hj ↦ MultilinearMap.ext fun a ↦ h a hj
 
-/-- Congruence for the components of a composable multilinear map in the type of all morphisms:
+/-- Congruence for the components of a functor-shaped map in the type of all morphisms:
 only the arities and the inputs are compared. The object strings and the degrees are determined
 by the inputs. -/
-theorem total_map_congr (Φ : ComposableMultilinearMap R obj degMap s) {k k' : ℕ} [NeZero k]
+theorem total_map_congr (Φ : FunctorShaped R obj degMap s) {k k' : ℕ} [NeZero k]
     [NeZero k'] (e : k = k') {Y : Fin (k + 1) → Obj} {Y' : Fin (k' + 1) → Obj} {δ : Fin k → β}
     {δ' : Fin k' → β} {j j' : β} (hj : targetDeg s δ = j) (hj' : targetDeg s δ' = j')
     {b : ∀ i, ComposableHom β R Y i (δ i)} {b' : ∀ i, ComposableHom β R Y' i (δ' i)}
@@ -161,73 +169,73 @@ theorem total_map_congr (Φ : ComposableMultilinearMap R obj degMap s) {k k' : �
 
 end Basic
 
-/-! ### The additive group of composable multilinear maps -/
+/-! ### The additive group of functor-shaped maps -/
 
 section AddCommGroup
 
 variable {obj : Obj → Obj'} {degMap : β →+ᵍ β'} {s : ℤ}
 
-/-- A composable multilinear map is determined by its family of components, indexed by the
+/-- A functor-shaped map is determined by its family of components, indexed by the
 nonzero arities. The arities form a subtype, so that the family lives in a Pi type over a type,
 with Mathlib's componentwise algebraic structure. -/
-lemma map_injective : Function.Injective fun (Φ : ComposableMultilinearMap R obj degMap s)
+lemma map_injective : Function.Injective fun (Φ : FunctorShaped R obj degMap s)
     (n : {n : ℕ // n ≠ 0}) (X : Fin (n + 1) → Obj) ↦ haveI := NeZero.mk n.2; Φ.map X := by
   rintro ⟨Φ⟩ ⟨Ψ⟩ h
   congr 1
   funext n hn X
   exact congrFun (congrFun h ⟨n, hn.ne⟩) X
 
-instance : Zero (ComposableMultilinearMap R obj degMap s) :=
+instance : Zero (FunctorShaped R obj degMap s) :=
   ⟨⟨fun _ ↦ 0⟩⟩
 
-instance : Add (ComposableMultilinearMap R obj degMap s) :=
+instance : Add (FunctorShaped R obj degMap s) :=
   ⟨fun Φ Ψ ↦ ⟨fun X ↦ Φ.map X + Ψ.map X⟩⟩
 
-instance : Neg (ComposableMultilinearMap R obj degMap s) :=
+instance : Neg (FunctorShaped R obj degMap s) :=
   ⟨fun Φ ↦ ⟨fun X ↦ -Φ.map X⟩⟩
 
-instance : Sub (ComposableMultilinearMap R obj degMap s) :=
+instance : Sub (FunctorShaped R obj degMap s) :=
   ⟨fun Φ Ψ ↦ ⟨fun X ↦ Φ.map X - Ψ.map X⟩⟩
 
-instance : SMul ℕ (ComposableMultilinearMap R obj degMap s) :=
+instance : SMul ℕ (FunctorShaped R obj degMap s) :=
   ⟨fun k Φ ↦ ⟨fun X ↦ k • Φ.map X⟩⟩
 
-instance : SMul ℤ (ComposableMultilinearMap R obj degMap s) :=
+instance : SMul ℤ (FunctorShaped R obj degMap s) :=
   ⟨fun k Φ ↦ ⟨fun X ↦ k • Φ.map X⟩⟩
 
-/-- Composable multilinear maps over `obj` and `degMap` with a fixed degree `s` form an additive
+/-- Functor-shaped maps over `obj` and `degMap` with a fixed degree `s` form an additive
 commutative group, with componentwise operations. -/
-instance : AddCommGroup (ComposableMultilinearMap R obj degMap s) :=
+instance : AddCommGroup (FunctorShaped R obj degMap s) :=
   map_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) fun _ _ ↦ rfl
 
 variable [NeZero n] (X : Fin (n + 1) → Obj)
 
 @[simp]
-lemma zero_map : (0 : ComposableMultilinearMap R obj degMap s).map X = 0 :=
+lemma zero_map : (0 : FunctorShaped R obj degMap s).map X = 0 :=
   rfl
 
 @[simp]
-lemma add_map (Φ Ψ : ComposableMultilinearMap R obj degMap s) :
+lemma add_map (Φ Ψ : FunctorShaped R obj degMap s) :
     (Φ + Ψ).map X = Φ.map X + Ψ.map X :=
   rfl
 
 @[simp]
-lemma neg_map (Φ : ComposableMultilinearMap R obj degMap s) : (-Φ).map X = -Φ.map X :=
+lemma neg_map (Φ : FunctorShaped R obj degMap s) : (-Φ).map X = -Φ.map X :=
   rfl
 
 @[simp]
-lemma sub_map (Φ Ψ : ComposableMultilinearMap R obj degMap s) :
+lemma sub_map (Φ Ψ : FunctorShaped R obj degMap s) :
     (Φ - Ψ).map X = Φ.map X - Ψ.map X :=
   rfl
 
 @[simp]
-lemma nsmul_map (k : ℕ) (Φ : ComposableMultilinearMap R obj degMap s) :
+lemma nsmul_map (k : ℕ) (Φ : FunctorShaped R obj degMap s) :
     (k • Φ).map X = k • Φ.map X :=
   rfl
 
 @[simp]
-lemma zsmul_map (k : ℤ) (Φ : ComposableMultilinearMap R obj degMap s) :
+lemma zsmul_map (k : ℤ) (Φ : FunctorShaped R obj degMap s) :
     (k • Φ).map X = k • Φ.map X :=
   rfl
 
@@ -243,11 +251,11 @@ objects are `c.blockObj X l`. In a composite Φ ∘ F, the component of `F` of a
 the `l`-th block and the component of Φ of arity k to the resulting k values, so both the sizes of
 the blocks and their number must be positive.
 
-#### The value of a composable multilinear map on a block of a composition -/
+#### The value of a functor-shaped map on a block of a composition -/
 
 section Block
 
-variable (D : ComposableMultilinearMap R f φ t) (X : Fin (n + 1) → Obj) (deg : Fin n → β)
+variable (D : FunctorShaped R f φ t) (X : Fin (n + 1) → Obj) (deg : Fin n → β)
   (c : Composition n) (l : Fin c.length)
 
 /-- The component of arity iₗ of `D` on the `l`-th block of a composition c = (i₁, …, iₖ) of `n`,
@@ -265,7 +273,7 @@ variable {X deg}
 
 /-- The value of the component of arity iₗ of `D` on the `l`-th block of a composition
 c = (i₁, …, iₖ) of `n`, as the `l`-th input of an outer map of arity k. -/
-def blockMap (D : ComposableMultilinearMap R f φ t)
+def blockMap (D : FunctorShaped R f φ t)
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (c : Composition n) (l : Fin c.length) :
     ComposableHom β' R (fun k ↦ f (X (c.boundary k))) l
       (φ (targetDeg t fun j ↦ deg (c.embedding l j))) :=
@@ -281,11 +289,11 @@ lemma blockMultilinearMap_apply (a : ∀ i : Fin n, ComposableHom β R X i (deg 
 
 end Block
 
-/-! #### A composable multilinear map applied along a composition -/
+/-! #### A functor-shaped map applied along a composition -/
 
 section ApplyBlocks
 
-variable (Φ : ComposableMultilinearMap R g ψ s) (f) (X : Fin (n + 1) → Obj) [NeZero n]
+variable (Φ : FunctorShaped R g ψ s) (f) (X : Fin (n + 1) → Obj) [NeZero n]
   (c : Composition n)
 
 /-- The component of arity k of Φ applied to a composable string `B` of k morphisms between the
@@ -304,14 +312,14 @@ end ApplyBlocks
 
 section CompTerm
 
-variable (Φ : ComposableMultilinearMap R g ψ s) [NeZero n] (X : Fin (n + 1) → Obj)
+variable (Φ : FunctorShaped R g ψ s) [NeZero n] (X : Fin (n + 1) → Obj)
   (deg : Fin n → β) (c : Composition n)
-  (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u) (d : β'')
+  (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u) (d : β'')
   (hd : ψ (targetDeg s fun l ↦ φ (targetDeg (P l).1 fun j ↦ deg (c.embedding l j))) = d)
 
 /-- The term indexed by a composition c = (i₁, …, iₖ) of `n` of a composite: the multilinear map
 (a₁, …, aₙ) ↦ Φₖ(P₁(a₁, …, a_{i₁}), …, Pₖ(a_{n-iₖ+1}, …, aₙ)),
-for a choice `P` of a composable multilinear map for each block of `c`. -/
+for a choice `P` of a functor-shaped map for each block of `c`. -/
 def compTermMultilinearMap :
     MultilinearMap R (fun i ↦ ComposableHom β R X i (deg i))
       ((g (f (X 0)) →ᵍ[R] g (f (X (Fin.last n)))) d) :=
@@ -325,11 +333,11 @@ def compTermMultilinearMap :
 variable {X deg}
 
 /-- The value Φₖ(P₁(a₁, …, a_{i₁}), …, Pₖ(a_{n-iₖ+1}, …, aₙ)) of the term indexed by a
-composition c = (i₁, …, iₖ) of `n` of a composite, for a choice `P` of a composable multilinear
+composition c = (i₁, …, iₖ) of `n` of a composite, for a choice `P` of a functor-shaped
 map for each block of `c`. -/
-def compTerm (Φ : ComposableMultilinearMap R g ψ s)
+def compTerm (Φ : FunctorShaped R g ψ s)
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (c : Composition n)
-    (P : Fin c.length → Σ u : ℤ, ComposableMultilinearMap R f φ u) (d : β'')
+    (P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u) (d : β'')
     (hd : ψ (targetDeg s fun l ↦ φ (targetDeg (P l).1 fun j ↦ deg (c.embedding l j))) = d) :
     (g (f (X 0)) →ᵍ[R] g (f (X (Fin.last n)))) d :=
   Φ.applyBlocks f X c (fun l ↦ (P l).2.blockMap a c l) d hd
@@ -345,7 +353,7 @@ end CompTerm
 
 section Comp
 
-variable (Φ : ComposableMultilinearMap R g ψ s) (F : ComposableMultilinearMap R f φ 1)
+variable (Φ : FunctorShaped R g ψ s) (F : FunctorShaped R f φ 1)
 
 omit [GradedLinearQuiver β R Obj] [GradedLinearQuiver β' R Obj'] in
 /-- A term of Φ ∘ F has the degree of Φ. -/
@@ -354,11 +362,11 @@ lemma comp_deg (φ : β →+ᵍ β') (ψ : β' →+ᵍ β'') (deg : Fin n → β
     ψ (targetDeg s fun l ↦ φ (targetDeg 1 fun i ↦ deg (c.embedding l i))) = (ψ.comp φ) j :=
   degMap_targetDeg_degMap_targetDeg_embedding φ ψ deg c _ (by simp) hj
 
-/-- The composite Φ ∘ F of a composable multilinear map Φ with a composable multilinear map `F`
+/-- The composite Φ ∘ F of a functor-shaped map Φ with a functor-shaped map `F`
 with `s = 1`, written in Mathlib's order. Its component of arity n is the sum, over all
 compositions i₁ + ⋯ + iₖ = n, of Φₖ applied to the values of F_{i₁}, …, F_{iₖ}. It has the same
 degree `s` as Φ, and is linear in Φ only. -/
-protected def comp : ComposableMultilinearMap R (fun X ↦ g (f X)) (ψ.comp φ) s where
+protected def comp : FunctorShaped R (fun X ↦ g (f X)) (ψ.comp φ) s where
   map X := .mk fun deg j hj ↦ ∑ c : Composition _,
     Φ.compTermMultilinearMap X deg c (fun _ ↦ ⟨1, F⟩) ((ψ.comp φ) j) (comp_deg φ ψ deg c hj)
 
@@ -390,7 +398,7 @@ lemma idMap_deg {deg : Fin 1 → β} {j : β} (hj : targetDeg 1 deg = j) :
     deg 0 = GradingHom.id β j := by
   simpa [targetDeg] using hj
 
-/-- The unary component of the identity composable multilinear map: the identity of
+/-- The unary component of the identity functor-shaped map: the identity of
 Hom(X₀, X₁). -/
 def idMap : GradedMultilinearMap R (ComposableHom β R X)
     (fun b : β ↦ (X 0 →ᵍ[R] X (Fin.last 1)) (GradingHom.id β b))
@@ -411,7 +419,7 @@ lemma idMap_v_apply {deg : Fin 1 → β} (a : ∀ i, ComposableHom β R X i (deg
     (idMap X).v deg j hj a = homCongr R rfl rfl (idMap_deg hj) (a 0) :=
   rfl
 
-/-- The component of arity n of the identity composable multilinear map: the identity for
+/-- The component of arity n of the identity functor-shaped map: the identity for
 n = 1, and zero otherwise. -/
 def idComponent {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) :
     GradedMultilinearMap R (ComposableHom β R X)
@@ -421,18 +429,18 @@ def idComponent {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) :
   | _ => 0
 
 variable (β R Obj) in
-/-- The identity composable multilinear map, with `s = 1`: its unary component is the identity
+/-- The identity functor-shaped map, with `s = 1`: its unary component is the identity
 and its components of higher arity vanish. These are the components of the identity
 A∞-functor. -/
-protected def id : ComposableMultilinearMap R (fun X : Obj ↦ X) (GradingHom.id β) 1 where
+protected def id : FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 1 where
   map X := idComponent X
 
 @[simp]
-lemma id_map_one : (ComposableMultilinearMap.id β R Obj).map X = idMap X :=
+lemma id_map_one : (FunctorShaped.id β R Obj).map X = idMap X :=
   rfl
 
 lemma id_map_eq_zero [NeZero n] (hn : n ≠ 1) (X : Fin (n + 1) → Obj) :
-    (ComposableMultilinearMap.id β R Obj).map X = 0 := by
+    (FunctorShaped.id β R Obj).map X = 0 := by
   change idComponent X = 0
   unfold idComponent
   split
@@ -448,7 +456,7 @@ section IdBlock
 /-- The unary component of the identity is the identity, in the type of all morphisms. -/
 lemma total_id_map {k : ℕ} [NeZero k] (hk : k = 1) {Y : Fin (k + 1) → Obj} {δ : Fin k → β}
     (b : ∀ i, ComposableHom β R Y i (δ i)) {j : β} (hj : targetDeg 1 δ = j) :
-    Total.of (((ComposableMultilinearMap.id β R Obj).map Y).v δ j hj b) =
+    Total.of (((FunctorShaped.id β R Obj).map Y).v δ j hj b) =
       Total.of (b ⟨0, hk ▸ Nat.one_pos⟩) := by
   subst hk
   simp only [id_map_one, idMap_v_apply, Total.of_homCongr]
@@ -459,14 +467,14 @@ variable {X : Fin (n + 1) → Obj} {deg : Fin n → β} (a : ∀ i : Fin n, Comp
 
 /-- The value of the identity on a block of size one is the input of that block. -/
 lemma total_id_blockMap (hl : c.blocksFun l = 1) :
-    Total.of ((ComposableMultilinearMap.id β R Obj).blockMap a c l) =
+    Total.of ((FunctorShaped.id β R Obj).blockMap a c l) =
       Total.of (a (c.embedding l ⟨0, hl ▸ Nat.one_pos⟩)) := by
   simp only [blockMap, Total.of_homCongr]
   exact total_id_map hl _ _
 
 /-- The value of the identity on a block of size other than one vanishes. -/
 lemma id_blockMap_eq_zero (hl : c.blocksFun l ≠ 1) :
-    (ComposableMultilinearMap.id β R Obj).blockMap a c l = 0 := by
+    (FunctorShaped.id β R Obj).blockMap a c l = 0 := by
   simp only [blockMap, id_map_eq_zero hl, GradedMultilinearMap.zero_v]
   exact map_zero _
 
@@ -476,13 +484,13 @@ end IdBlock
 
 section CompId
 
-variable (Φ : ComposableMultilinearMap R f φ s) [NeZero n] {X : Fin (n + 1) → Obj}
+variable (Φ : FunctorShaped R f φ s) [NeZero n] {X : Fin (n + 1) → Obj}
   {deg : Fin n → β} (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
 
 /-- A term of Φ ∘ 𝟙 vanishes unless all blocks of its composition have size one. -/
 lemma compTerm_id_eq_zero (c : Composition n) (hc : c ≠ Composition.ones n) (d : β')
     (hd : _) :
-    Φ.compTerm a c (fun _ ↦ ⟨1, ComposableMultilinearMap.id β R Obj⟩) d hd = 0 := by
+    Φ.compTerm a c (fun _ ↦ ⟨1, FunctorShaped.id β R Obj⟩) d hd = 0 := by
   obtain ⟨i, hi, h1⟩ := Composition.ne_ones_iff.1 hc
   obtain ⟨l, rfl⟩ := List.mem_iff_get.1 hi
   simp only [compTerm, applyBlocks]
@@ -491,16 +499,16 @@ lemma compTerm_id_eq_zero (c : Composition n) (hc : c ≠ Composition.ones n) (d
 /-- The term of Φ ∘ 𝟙 indexed by the composition into blocks of size one is the value of Φ. -/
 lemma total_compTerm_id_ones (d : β') (hd : _) {j : β} (hj : targetDeg s deg = j) :
     Total.of (Φ.compTerm a (Composition.ones n)
-      (fun _ ↦ ⟨1, ComposableMultilinearMap.id β R Obj⟩) d hd) =
+      (fun _ ↦ ⟨1, FunctorShaped.id β R Obj⟩) d hd) =
       Total.of ((Φ.map X).v deg j hj a) := by
   simp only [compTerm, applyBlocks, Total.of_homCongr]
   refine Φ.total_map_congr (Composition.ones_length n) _ _ fun l ↦ ?_
   refine (total_id_blockMap a _ l (Composition.ones_blocksFun n l)).trans ?_
   exact congrArg (fun i ↦ Total.of (a i)) ((Composition.ones_embedding l _).trans (Fin.ext rfl))
 
-/-- The identity is a right unit for the composition of composable multilinear maps. -/
-theorem comp_id (Φ : ComposableMultilinearMap R f φ s) :
-    Φ.comp (ComposableMultilinearMap.id β R Obj) = Φ := by
+/-- The identity is a right unit for the composition of functor-shaped maps. -/
+theorem comp_id (Φ : FunctorShaped R f φ s) :
+    Φ.comp (FunctorShaped.id β R Obj) = Φ := by
   ext n _ X deg a j hj
   rw [comp_map_v_apply, Finset.sum_eq_single (Composition.ones n)
     (fun c _ hc ↦ compTerm_id_eq_zero Φ a c hc _ _) (fun hn ↦ absurd (Finset.mem_univ _) hn)]
@@ -512,20 +520,20 @@ end CompId
 
 section IdComp
 
-variable (F : ComposableMultilinearMap R f φ 1) [NeZero n] {X : Fin (n + 1) → Obj}
+variable (F : FunctorShaped R f φ 1) [NeZero n] {X : Fin (n + 1) → Obj}
   {deg : Fin n → β} (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
 
 /-- A term of 𝟙 ∘ F vanishes unless its composition has a single block. -/
 lemma id_compTerm_eq_zero (c : Composition n) (hc : c ≠ Composition.single n (NeZero.pos n))
     (d : β') (hd : _) :
-    (ComposableMultilinearMap.id β' R Obj').compTerm a c (fun _ ↦ ⟨1, F⟩) d hd = 0 := by
+    (FunctorShaped.id β' R Obj').compTerm a c (fun _ ↦ ⟨1, F⟩) d hd = 0 := by
   have hl : c.length ≠ 1 := fun hl ↦ hc ((Composition.eq_single_iff_length (NeZero.pos n)).2 hl)
   simp only [compTerm, applyBlocks, id_map_eq_zero hl, GradedMultilinearMap.zero_v]
   exact map_zero _
 
 /-- The term of 𝟙 ∘ F indexed by the composition with a single block is the value of `F`. -/
 lemma total_id_compTerm_single (d : β') (hd : _) {j : β} (hj : targetDeg 1 deg = j) :
-    Total.of ((ComposableMultilinearMap.id β' R Obj').compTerm a
+    Total.of ((FunctorShaped.id β' R Obj').compTerm a
       (Composition.single n (NeZero.pos n)) (fun _ ↦ ⟨1, F⟩) d hd) =
       Total.of ((F.map X).v deg j hj a) := by
   simp only [compTerm, applyBlocks, Total.of_homCongr]
@@ -535,9 +543,9 @@ lemma total_id_compTerm_single (d : β') (hd : _) {j : β} (hj : targetDeg 1 deg
   exact congrArg (fun i ↦ Total.of (a i))
     (Fin.ext ((Composition.coe_embedding _ _ _).trans (zero_add _)))
 
-/-- The identity is a left unit for the composition of composable multilinear maps. -/
-theorem id_comp (F : ComposableMultilinearMap R f φ 1) :
-    (ComposableMultilinearMap.id β' R Obj').comp F = F := by
+/-- The identity is a left unit for the composition of functor-shaped maps. -/
+theorem id_comp (F : FunctorShaped R f φ 1) :
+    (FunctorShaped.id β' R Obj').comp F = F := by
   ext n _ X deg a j hj
   rw [comp_map_v_apply, Finset.sum_eq_single (Composition.single n (NeZero.pos n))
     (fun c _ hc ↦ id_compTerm_eq_zero F a c hc _ _) (fun hn ↦ absurd (Finset.mem_univ _) hn)]
@@ -547,7 +555,7 @@ end IdComp
 
 end Identity
 
-end ComposableMultilinearMap
+end FunctorShaped
 
 /-! ### The operations of an A∞-category structure -/
 
@@ -557,15 +565,15 @@ variable {β : Type*} [AddCommGroup β] [Grading β] {R : Type*} [Semiring R] {O
   [AInfinityCategoryStruct β R Obj]
 
 variable (β R Obj) in
-/-- The higher compositions mₙ of an A∞-category structure, of degree 2 - n, as a composable
-multilinear map with `s = 2` over the identity. -/
-def toComposableMultilinearMap :
-    ComposableMultilinearMap R (fun X : Obj ↦ X) (GradingHom.id β) 2 where
+/-- The higher compositions mₙ of an A∞-category structure, of degree 2 - n, as a functor-shaped
+map with `s = 2` over the identity. -/
+def toFunctorShaped :
+    FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2 where
   map X := m X
 
 @[simp]
-lemma toComposableMultilinearMap_map {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) :
-    (toComposableMultilinearMap β R Obj).map X = m X :=
+lemma toFunctorShaped_map {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) :
+    (toFunctorShaped β R Obj).map X = m X :=
   rfl
 
 end AInfinityCategoryStruct

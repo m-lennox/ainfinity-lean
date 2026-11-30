@@ -5,15 +5,15 @@ Authors: Annie Yao, Marco David, Zhan Shi
 -/
 module
 
-public import AInfinity.ComposableMultilinearMap
+public import AInfinity.FunctorShaped
 public import AInfinity.FunctorComposition.Signs
 
-/-! # Marked composites of composable multilinear maps
+/-! # Marked composites of functor-shaped maps
 
-Let Φ be a composable multilinear map over `g` and `ψ`, and let `F`, with `s = 1`, and `D`, with
-`s = 2`, be composable multilinear maps over the same `f` and `φ`. This file defines the composite
-Φ ∘ (F | D) (`ComposableMultilinearMap.compMarked`) over `g ∘ f` and `ψ ∘ φ`. It is given by the
-sum defining Φ ∘ F (`ComposableMultilinearMap.comp`), with one of the k inputs F_{i_j}(…) of Φₖ
+Let Φ be a functor-shaped map over `g` and `ψ`, and let `F`, with `s = 1`, and `D`, with
+`s = 2`, be functor-shaped maps over the same `f` and `φ`. This file defines the composite
+Φ ∘ (F | D) (`FunctorShaped.compMarked`) over `g ∘ f` and `ψ ∘ φ`. It is given by the
+sum defining Φ ∘ F (`FunctorShaped.comp`), with one of the k inputs F_{i_j}(…) of Φₖ
 replaced by D_{i_j}(…), summed over j, with the Koszul sign of the inputs after the j-th block.
 
 The composite Φ ∘ (F | D) is the derivative of `F ↦ Φ ∘ F` at `F` in the direction `D`, and is
@@ -27,13 +27,13 @@ identity 𝟙 and the operations m of the source (see
 
 ## Main definitions
 
-* `AInfinityTheory.ComposableMultilinearMap.pick`: the choice between an unmarked map `F` and a
+* `AInfinityTheory.FunctorShaped.pick`: the choice between an unmarked map `F` and a
   marked map `D`.
-* `AInfinityTheory.ComposableMultilinearMap.compMarked`: the composite Φ ∘ (F | D).
+* `AInfinityTheory.FunctorShaped.compMarked`: the composite Φ ∘ (F | D).
 
 ## Main results
 
-* `AInfinityTheory.ComposableMultilinearMap.compMarked_map_v_apply`: the value of Φ ∘ (F | D), as
+* `AInfinityTheory.FunctorShaped.compMarked_map_v_apply`: the value of Φ ∘ (F | D), as
   a signed sum of terms.
 
 ## Implementation notes
@@ -59,7 +59,7 @@ open GradedLinearQuiver
 
 variable {n : ℕ}
 
-namespace ComposableMultilinearMap
+namespace FunctorShaped
 
 variable {β β' β'' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β'] [Grading β']
   [AddCommGroup β''] [Grading β''] {R : Type*} [Semiring R] {Obj Obj' Obj'' : Type*}
@@ -68,24 +68,24 @@ variable {β β' β'' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β']
 
 /-! ### Marked choices -/
 
-/-- The choice between an unmarked composable multilinear map `F` with `s = 1` and a marked one
+/-- The choice between an unmarked functor-shaped map `F` with `s = 1` and a marked one
 `D` with `s = 2`, together with its degree. -/
-def pick (F : ComposableMultilinearMap R f φ 1) (D : ComposableMultilinearMap R f φ 2)
-    (b : Bool) : Σ u : ℤ, ComposableMultilinearMap R f φ u :=
+def pick (F : FunctorShaped R f φ 1) (D : FunctorShaped R f φ 2)
+    (b : Bool) : Σ u : ℤ, FunctorShaped R f φ u :=
   bif b then ⟨2, D⟩ else ⟨1, F⟩
 
 @[simp]
-lemma pick_false (F : ComposableMultilinearMap R f φ 1) (D : ComposableMultilinearMap R f φ 2) :
+lemma pick_false (F : FunctorShaped R f φ 1) (D : FunctorShaped R f φ 2) :
     pick F D false = ⟨1, F⟩ :=
   rfl
 
 @[simp]
-lemma pick_true (F : ComposableMultilinearMap R f φ 1) (D : ComposableMultilinearMap R f φ 2) :
+lemma pick_true (F : FunctorShaped R f φ 1) (D : FunctorShaped R f φ 2) :
     pick F D true = ⟨2, D⟩ :=
   rfl
 
-lemma pick_fst_sub_one (F : ComposableMultilinearMap R f φ 1)
-    (D : ComposableMultilinearMap R f φ 2) (b : Bool) :
+lemma pick_fst_sub_one (F : FunctorShaped R f φ 1)
+    (D : FunctorShaped R f φ 2) (b : Bool) :
     (pick F D b).1 - 1 = bif b then 1 else 0 := by
   cases b <;> rfl
 
@@ -93,8 +93,8 @@ lemma pick_fst_sub_one (F : ComposableMultilinearMap R f φ 1)
 
 section CompMarked
 
-variable (Φ : ComposableMultilinearMap R g ψ s) (F : ComposableMultilinearMap R f φ 1)
-  (D : ComposableMultilinearMap R f φ 2)
+variable (Φ : FunctorShaped R g ψ s) (F : FunctorShaped R f φ 1)
+  (D : FunctorShaped R f φ 2)
 
 lemma sum_pick_fst_sub_one {k : ℕ} (m : Fin k) :
     ∑ l : Fin k, ((pick F D (decide (l = m))).1 - 1) = 1 := by
@@ -108,13 +108,13 @@ lemma compMarked_deg (deg : Fin n → β) (c : Composition n) (m : Fin c.length)
   degMap_targetDeg_degMap_targetDeg_embedding φ ψ deg c _
     (by rw [sum_pick_fst_sub_one, hu]) hj
 
-/-- The composite Φ ∘ (F | D) of a composable multilinear map Φ with a composable multilinear
+/-- The composite Φ ∘ (F | D) of a functor-shaped map Φ with a functor-shaped
 map `F` with `s = 1`, with one input replaced by `D` with `s = 2`. Its component of arity n is
 the sum, over all compositions i₁ + ⋯ + iₖ = n and all blocks `m`, of Φₖ applied to the values of
 `F` on the blocks other than `m` and to the value of `D` on the block `m`, with the Koszul sign
 of the inputs after the block `m`. It is the derivative of `F ↦ Φ ∘ F` at `F` in the direction
 `D`, and is linear in Φ and in `D`. Its degree `u` is one more than the degree `s` of Φ. -/
-def compMarked (hu : s + 1 = u) : ComposableMultilinearMap R (fun X ↦ g (f X)) (ψ.comp φ) u where
+def compMarked (hu : s + 1 = u) : FunctorShaped R (fun X ↦ g (f X)) (ψ.comp φ) u where
   map X := .mk fun deg j hj ↦ ∑ c : Composition _, ∑ m : Fin c.length,
     tailSign deg (c.sizeUpTo (m + 1)) •
       Φ.compTermMultilinearMap X deg c (fun l ↦ pick F D (decide (l = m))) ((ψ.comp φ) j)
@@ -140,6 +140,6 @@ lemma compMarked_map_v_apply (hu : s + 1 = u) (hj : targetDeg u deg = j) :
 
 end CompMarked
 
-end ComposableMultilinearMap
+end FunctorShaped
 
 end AInfinityTheory

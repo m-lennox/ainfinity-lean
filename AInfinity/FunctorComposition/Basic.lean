@@ -11,7 +11,7 @@ public import AInfinity.FunctorComposition.FunctorEquation
 
 The composite `G.comp F` of A∞-functor data `F` from `Obj` to `Obj'` and `G` from `Obj'` to
 `Obj''` composes the maps on objects, the homomorphisms of gradings, and the components as
-composable multilinear maps. This file proves that the composite of two A∞-functors satisfies the
+functor-shaped maps. This file proves that the composite of two A∞-functors satisfies the
 A∞-functor equations, and that the composition of A∞-functors is associative.
 
 ## Main definitions
@@ -24,7 +24,7 @@ A∞-functor equations, and that the composition of A∞-functors is associative
 * `AInfinityTheory.AInfinityFunctorData.comp_assoc`: the composition of A∞-functor data is
   associative.
 * `AInfinityTheory.AInfinityFunctor.compMarked_id_eq_comp`: the A∞-functor equations of `F`, as
-  the equality F ∘ (𝟙 | m) = m' ∘ F of composable multilinear maps.
+  the equality F ∘ (𝟙 | m) = m' ∘ F of functor-shaped maps.
 * `AInfinityTheory.AInfinityFunctor.comp_mapCompSum_eq_compMapSum`: the composite of two
   A∞-functors satisfies the A∞-functor equations.
 * `AInfinityTheory.AInfinityFunctor.comp_assoc`: the composition of A∞-functors is associative.
@@ -33,7 +33,7 @@ A∞-functor equations, and that the composition of A∞-functors is associative
 
 With the operations m, m' and m'' of the three A∞-categories, the A∞-functor equations of the
 composite follow from those of `F` and of `G` by the rules (R), (L) and (AS) of
-`AInfinity.FunctorComposition.Assoc` and the unit laws of `AInfinity.ComposableMultilinearMap`:
+`AInfinity.FunctorComposition.Assoc` and the unit laws of `AInfinity.FunctorShaped`:
 $$(G \circ F) \circ (\mathbb 1 \mid m) = G \circ (F \mid F \circ (\mathbb 1 \mid m))
   = G \circ (F \mid m' \circ F) = (G \circ (\mathbb 1 \mid m')) \circ F
   = (m'' \circ G) \circ F = m'' \circ (G \circ F).$$
@@ -63,7 +63,7 @@ variable [GradedLinearQuiver β R Obj] [GradedLinearQuiver β' R Obj']
 /-- The composite `G.comp F` of A∞-functor data `F` from `Obj` to `Obj'` and `G` from `Obj'` to
 `Obj''`, written in Mathlib's order: it acts on objects by `G.obj ∘ F.obj`, translates degrees
 along `G.degMap.comp F.degMap`, and its components are those of the composite of the components
-of `G` and of `F` as composable multilinear maps. -/
+of `G` and of `F` as functor-shaped maps. -/
 protected def comp (G : AInfinityFunctorData β' β'' R Obj' Obj'')
     (F : AInfinityFunctorData β β' R Obj Obj') : AInfinityFunctorData β β'' R Obj Obj'' where
   obj X := G.obj (F.obj X)
@@ -90,7 +90,7 @@ lemma comp_homMap (G : AInfinityFunctorData β' β'' R Obj' Obj'')
 theorem comp_assoc (H : AInfinityFunctorData β'' β''' R Obj'' Obj''')
     (G : AInfinityFunctorData β' β'' R Obj' Obj'') (F : AInfinityFunctorData β β' R Obj Obj') :
     (H.comp G).comp F = H.comp (G.comp F) :=
-  congrArg (mk _ _) (ComposableMultilinearMap.comp_assoc _ _ _)
+  congrArg (mk _ _) (FunctorShaped.comp_assoc _ _ _)
 
 end AInfinityFunctorData
 
@@ -99,14 +99,14 @@ namespace AInfinityFunctor
 variable [AInfinityCategory β R Obj] [AInfinityCategory β' R Obj'] [AInfinityCategory β'' R Obj'']
   [AInfinityCategory β''' R Obj''']
 
-/-! ### The functor equations as equalities of composable multilinear maps -/
+/-! ### The functor equations as equalities of functor-shaped maps -/
 
-/-- The A∞-functor equations of `F`, as an equality of composable multilinear maps:
+/-- The A∞-functor equations of `F`, as an equality of functor-shaped maps:
 F ∘ (𝟙 | m) = m' ∘ F. -/
 theorem compMarked_id_eq_comp (F : AInfinityFunctor β β' R Obj Obj') :
-    F.homMap.compMarked (ComposableMultilinearMap.id β R Obj)
-        (AInfinityCategoryStruct.toComposableMultilinearMap β R Obj) one_add_one_eq_two =
-      (AInfinityCategoryStruct.toComposableMultilinearMap β' R Obj').comp
+    F.homMap.compMarked (FunctorShaped.id β R Obj)
+        (AInfinityCategoryStruct.toFunctorShaped β R Obj) one_add_one_eq_two =
+      (AInfinityCategoryStruct.toFunctorShaped β' R Obj').comp
         F.homMap := by
   ext n _ X deg a j hj
   exact (F.toAInfinityFunctorData.mapCompSum_eq_compMarked_map_v a j hj).symm.trans
@@ -117,24 +117,24 @@ section Comp
 
 variable (G : AInfinityFunctor β' β'' R Obj' Obj'') (F : AInfinityFunctor β β' R Obj Obj')
 
-/-- The A∞-functor equations of a composite, as an equality of composable multilinear maps:
+/-- The A∞-functor equations of a composite, as an equality of functor-shaped maps:
 (G ∘ F) ∘ (𝟙 | m) = m'' ∘ (G ∘ F). -/
 theorem comp_compMarked_id_eq_comp :
     (G.homMap.comp F.homMap).compMarked
-        (ComposableMultilinearMap.id β R Obj)
-        (AInfinityCategoryStruct.toComposableMultilinearMap β R Obj) one_add_one_eq_two =
-      (AInfinityCategoryStruct.toComposableMultilinearMap β'' R Obj'').comp
+        (FunctorShaped.id β R Obj)
+        (AInfinityCategoryStruct.toFunctorShaped β R Obj) one_add_one_eq_two =
+      (AInfinityCategoryStruct.toFunctorShaped β'' R Obj'').comp
         (G.homMap.comp F.homMap) := by
-  have h₁ := ComposableMultilinearMap.comp_compMarked G.homMap
-    F.homMap (ComposableMultilinearMap.id β R Obj)
-    (AInfinityCategoryStruct.toComposableMultilinearMap β R Obj) one_add_one_eq_two
-  rw [ComposableMultilinearMap.comp_id, F.compMarked_id_eq_comp] at h₁
-  have h₂ := ComposableMultilinearMap.compMarked_comp G.homMap
-    (ComposableMultilinearMap.id β' R Obj')
-    (AInfinityCategoryStruct.toComposableMultilinearMap β' R Obj') F.homMap
+  have h₁ := FunctorShaped.comp_compMarked G.homMap
+    F.homMap (FunctorShaped.id β R Obj)
+    (AInfinityCategoryStruct.toFunctorShaped β R Obj) one_add_one_eq_two
+  rw [FunctorShaped.comp_id, F.compMarked_id_eq_comp] at h₁
+  have h₂ := FunctorShaped.compMarked_comp G.homMap
+    (FunctorShaped.id β' R Obj')
+    (AInfinityCategoryStruct.toFunctorShaped β' R Obj') F.homMap
     one_add_one_eq_two
-  rw [ComposableMultilinearMap.id_comp, G.compMarked_id_eq_comp] at h₂
-  exact h₁.trans (h₂.symm.trans (ComposableMultilinearMap.comp_assoc _ _ _))
+  rw [FunctorShaped.id_comp, G.compMarked_id_eq_comp] at h₂
+  exact h₁.trans (h₂.symm.trans (FunctorShaped.comp_assoc _ _ _))
 
 /-- The composite of two A∞-functors satisfies the A∞-functor equations. -/
 theorem comp_mapCompSum_eq_compMapSum {X : Fin (n + 1) → Obj} {deg : Fin n → β}
@@ -144,7 +144,7 @@ theorem comp_mapCompSum_eq_compMapSum {X : Fin (n + 1) → Obj} {deg : Fin n →
       (G.toAInfinityFunctorData.comp F.toAInfinityFunctorData).compMapSum a d hd := by
   rw [AInfinityFunctorData.mapCompSum_eq_compMarked_map_v,
     AInfinityFunctorData.compMapSum_eq_comp_map_v]
-  exact congrArg (fun Ψ : ComposableMultilinearMap R _ _ 2 ↦ (Ψ.map X).v deg d hd a)
+  exact congrArg (fun Ψ : FunctorShaped R _ _ 2 ↦ (Ψ.map X).v deg d hd a)
     (comp_compMarked_id_eq_comp G F)
 
 /-! ### The composite of A∞-functors -/

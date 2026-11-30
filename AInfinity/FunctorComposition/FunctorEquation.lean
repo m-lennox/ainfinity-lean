@@ -10,9 +10,9 @@ public import AInfinity.FunctorComposition.Assoc
 
 /-! # The two sides of the A∞-functor equation as composites
 
-Let `F` be A∞-functor data, with components the composable multilinear map `F.homMap` with
+Let `F` be A∞-functor data, with components the functor-shaped map `F.homMap` with
 `s = 1`. This file identifies the two sides of the A∞-functor equation of `F` with composites of
-composable multilinear maps:
+functor-shaped maps:
 
 * the right-hand side is the value of m' ∘ F, for the operations m' of the target;
 * the left-hand side, a signed sum over the index triples (r, s, t) of the Stasheff identities,
@@ -47,7 +47,7 @@ open GradedLinearQuiver
 
 variable {n : ℕ}
 
-namespace ComposableMultilinearMap
+namespace FunctorShaped
 
 variable {β β' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β'] [Grading β']
   {R : Type*} [Semiring R] {Obj Obj' : Type*} [GradedLinearQuiver β R Obj]
@@ -56,28 +56,28 @@ variable {β β' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β'] [Gra
   (l : Fin c.length)
 
 /-- The value of an unmarked choice on a block is the value of the unmarked map. -/
-lemma total_pick_blockMap_of_false (A : ComposableMultilinearMap R f φ 1)
-    (D : ComposableMultilinearMap R f φ 2) {b : Bool} (hb : b = false) :
+lemma total_pick_blockMap_of_false (A : FunctorShaped R f φ 1)
+    (D : FunctorShaped R f φ 2) {b : Bool} (hb : b = false) :
     Total.of ((pick A D b).2.blockMap a c l) = Total.of (A.blockMap a c l) := by
   subst hb
   rfl
 
 /-- The value of a marked choice on a block is the value of the marked map. -/
-lemma total_pick_blockMap_of_true (A : ComposableMultilinearMap R f φ 1)
-    (D : ComposableMultilinearMap R f φ 2) {b : Bool} (hb : b = true) :
+lemma total_pick_blockMap_of_true (A : FunctorShaped R f φ 1)
+    (D : FunctorShaped R f φ 2) {b : Bool} (hb : b = true) :
     Total.of ((pick A D b).2.blockMap a c l) = Total.of (D.blockMap a c l) := by
   subst hb
   rfl
 
 /-- The value of an unmarked identity on a block of size other than one vanishes. -/
 lemma pick_id_blockMap_eq_zero
-    (D : ComposableMultilinearMap R (fun X : Obj ↦ X) (GradingHom.id β) 2) {b : Bool}
+    (D : FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2) {b : Bool}
     (hb : b = false) (hl : c.blocksFun l ≠ 1) :
-    (pick (ComposableMultilinearMap.id β R Obj) D b).2.blockMap a c l = 0 := by
+    (pick (FunctorShaped.id β R Obj) D b).2.blockMap a c l = 0 := by
   subst hb
   exact id_blockMap_eq_zero a c l hl
 
-end ComposableMultilinearMap
+end FunctorShaped
 
 namespace AInfinityFunctorData
 
@@ -100,9 +100,9 @@ variable [NeZero n]
 the operations of the target with `F`. -/
 theorem compMapSum_eq_comp_map_v (d : β) (hd : targetDeg 2 deg = d) :
     F.compMapSum a d hd =
-      (((AInfinityCategoryStruct.toComposableMultilinearMap β' R Obj').comp
+      (((AInfinityCategoryStruct.toFunctorShaped β' R Obj').comp
         F.homMap).map X).v deg d hd a :=
-  (ComposableMultilinearMap.comp_map_v_apply _ _ a hd).symm
+  (FunctorShaped.comp_map_v_apply _ _ a hd).symm
 
 end CompMap
 
@@ -110,11 +110,11 @@ end CompMap
 
 section MapComp
 
-open ComposableMultilinearMap
+open FunctorShaped
 
-local notation "𝟙" => ComposableMultilinearMap.id β R Obj
+local notation "𝟙" => FunctorShaped.id β R Obj
 
-local notation "𝐦" => AInfinityCategoryStruct.toComposableMultilinearMap β R Obj
+local notation "𝐦" => AInfinityCategoryStruct.toFunctorShaped β R Obj
 
 variable (p : StasheffIndex n)
 

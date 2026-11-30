@@ -6,7 +6,7 @@ Authors: Annie Yao, Marco David, Jason Dong, Zhan Shi
 module
 
 public import AInfinity.AInfinityCategory
-public import AInfinity.ComposableMultilinearMap
+public import AInfinity.FunctorShaped
 
 /-! # A∞-functors
 
@@ -31,7 +31,7 @@ and the Koszul signs.
 ## Main definitions
 
 * `AInfinityTheory.AInfinityFunctorData β β' R Obj Obj'`: a map on objects, a grading
-  homomorphism and functor components φₙ, a composable multilinear map with `s = 1`, not yet
+  homomorphism and functor components φₙ, a functor-shaped map with `s = 1`, not yet
   subject to any relations.
 * `AInfinityTheory.AInfinityFunctorData.mapCompSum`: the left-hand side of the arity-n
   functor equation.
@@ -54,11 +54,11 @@ a₁, …, aₙ of degrees `deg`, in degree `degMap d` for any `d` equal to the 
 `targetDeg 2 deg` of mₙ(a₁, …, aₙ), as for `stasheffSum`. The left-hand side is
 a `signedStasheffSum`, like the Stasheff sum. The decompositions i₁ + ⋯ + iₖ = n on the
 right-hand side are Mathlib's `Composition n`, and its terms are the terms
-`ComposableMultilinearMap.compTerm` of the composite m' ∘ F. Changes of objects are transported
+`FunctorShaped.compTerm` of the composite m' ∘ F. Changes of objects are transported
 with `homCongr`.
 
 `mapCompSum` and `compMapSum` are named in order of application: a functor component applied
-to a composition, and a composition of functor components. As composable multilinear maps, the
+to a composition, and a composition of functor components. As functor-shaped maps, the
 two sides are the composites F ∘ (𝟙 | m) and m' ∘ F, see
 `AInfinity.FunctorComposition.FunctorEquation`.
 
@@ -104,9 +104,9 @@ structure AInfinityFunctorData (β β' : Type*) [AddCommGroup β] [Grading β]
   /-- The homomorphism of gradings translating source degrees into target degrees. -/
   degMap : β →+ᵍ β'
   /-- The action of the functor on hom spaces, i.e. the functor components φₙ, of
-  degree 1 - n, landing in the hom spaces of the target in the translated degrees: a composable
-  multilinear map with `s = 1` over `obj` and `degMap`. -/
-  homMap : ComposableMultilinearMap R obj degMap 1
+  degree 1 - n, landing in the hom spaces of the target in the translated degrees: a
+  functor-shaped map with `s = 1` over `obj` and `degMap`. -/
+  homMap : FunctorShaped R obj degMap 1
 
 namespace AInfinityFunctorData
 
@@ -146,9 +146,9 @@ components on the k blocks of c, in degree `F.degMap d` for any `d` equal to the
 mₙ(a₁, …, aₙ). It is the term of the composite m' ∘ F indexed by c. -/
 def compMapTerm [NeZero n] (c : Composition n) (d : β) (hd : targetDeg 2 deg = d) :
     (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
-  (AInfinityCategoryStruct.toComposableMultilinearMap β' R Obj').compTerm a c
+  (AInfinityCategoryStruct.toFunctorShaped β' R Obj').compTerm a c
     (fun _ ↦ ⟨1, F.homMap⟩) (F.degMap d)
-    (ComposableMultilinearMap.comp_deg F.degMap (GradingHom.id β') deg c hd)
+    (FunctorShaped.comp_deg F.degMap (GradingHom.id β') deg c hd)
 
 /-- The right-hand side of the arity-n functor equation, summed over all compositions of
 `n`, in degree `F.degMap d` for any `d` equal to the degree of mₙ(a₁, …, aₙ). -/

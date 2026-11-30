@@ -2,7 +2,6 @@ import AInfinity.AInfinityCategory
 import AInfinity.AInfinityCategoryStruct
 import AInfinity.AInfinityFunctor
 import AInfinity.ArityLeTwo
-import AInfinity.ComposableMultilinearMap
 import AInfinity.Composition
 import AInfinity.CompositionGather
 import AInfinity.DG
@@ -12,6 +11,7 @@ import AInfinity.FunctorComposition.Defs
 import AInfinity.FunctorComposition.FunctorEquation
 import AInfinity.FunctorComposition.OuterComposition
 import AInfinity.FunctorComposition.Signs
+import AInfinity.FunctorShaped
 import AInfinity.GradedLinearAlgebra
 import AInfinity.GradedLinearQuiver
 import AInfinity.Grading
