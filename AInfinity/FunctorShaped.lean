@@ -16,34 +16,7 @@ gradings `degMap : β →+ᵍ β'`. A functor-shaped map Φ over `obj` and `degM
 for each n ≥ 1 and each composable string of objects X₀, …, Xₙ, a graded multilinear map
 $$\Phi_n : \operatorname{Hom}(X_0, X_1) \otimes \dots \otimes \operatorname{Hom}(X_{n-1}, X_n)
   \to \operatorname{Hom}(\operatorname{obj} X_0, \operatorname{obj} X_n)$$
-of degree (s - n) · 1, for a fixed integer `s`. No relations are imposed.
-
-In reduced degrees ‖a‖ = |a| - 1, the component Φₙ has degree s - 1 for every n: a functor-shaped
-map is the family of Taylor coefficients of a map of degree s - 1 between bar constructions,
-along the map `obj` on objects. The name records that Φ has the shape of the components of an
-A∞-functor, with the degree `s` left free. The structure maps of A∞-theory are of this form:
-
-* the components φₙ of an A∞-functor `F`, of degree 1 - n, are a functor-shaped map
-  with `s = 1` over `F.obj` and `F.degMap`
-  (`AInfinityTheory.AInfinityFunctorData.homMap`);
-* the higher compositions mₙ of an A∞-category, of degree 2 - n, are a functor-shaped
-  map with `s = 2` over the identity
-  (`AInfinityTheory.AInfinityCategoryStruct.toFunctorShaped`);
-* for an A∞-functor `F` to an A∞-category with operations m', both sides m' ∘ F and F ∘ m of
-  the A∞-functor equation are functor-shaped maps with `s = 2` over `F.obj` and
-  `F.degMap`.
-
-The last example is the reason why the maps `obj` and `degMap` are parameters of the type, and not
-fields: functor-shaped maps of different degrees `s` over the same `obj` and `degMap` can
-be fed to the same outer map, see `AInfinityTheory.FunctorShaped.compMarked` in
-`AInfinity.FunctorComposition.Defs`.
-
-In the literature, with the grading convention of Seidel's *Fukaya categories and
-Picard–Lefschetz theory*, a functor-shaped map of degree `s` is a Hochschild cochain of degree `s`
-with coefficients in the target pulled back along `obj`, without a component of length zero. No
-bimodule structure is fixed. The composite Φ ∘ F is the pullback of Φ along `F`, and the marked
-composite Φ ∘ (F | D) is a brace operation. Seidel's pre-natural transformations and
-Lyubashenko's (f, g)-coderivations are the same kind of data between two fixed functors.
+of degree (s - n) · 1, for a fixed integer `s`.
 
 ## Main definitions
 
