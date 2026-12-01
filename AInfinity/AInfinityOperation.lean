@@ -12,19 +12,17 @@ public import AInfinity.GradedLinearQuiver
 public import AInfinity.MultilinearMap
 public import AInfinity.StasheffIndex
 
-/-! # A∞-category structures
+/-! # A∞ operations
 
-An A∞-category structure on a graded `R`-linear quiver consists of higher compositions
+The higher compositions of an A∞-category on a graded `R`-linear quiver are operations
 mₙ : Hom(X₀, X₁) ⊗ ⋯ ⊗ Hom(Xₙ₋₁, Xₙ) → Hom(X₀, Xₙ) of degree 2 - n, one for each n ≥ 1.
-This file defines such structures, and constructors for operations, such as those of DG
+This file defines these operations, and constructors for operations, such as those of DG
 categories and of linear categories, that vanish above arity two.
 
 ## Main definitions
 
 * `AInfinityTheory.AInfinityOperation β R X`: the n-ary operations of degree 2 - n on a
   composable string of objects `X`.
-* `AInfinityTheory.AInfinityCategoryStruct β R Obj`: a graded `R`-linear quiver with higher
-  compositions mₙ, not yet subject to any relations.
 * `AInfinityTheory.AInfinityOperation.ofGradedLinearMap`: a unary operation from a graded
   linear map of degree `1`.
 * `AInfinityTheory.AInfinityOperation.ofBilinear`: a binary operation from a family of bilinear
@@ -33,6 +31,11 @@ categories and of linear categories, that vanish above arity two.
   and binary operations that vanish in arity at least three.
 
 ## Implementation notes
+
+A family of higher compositions, not yet subject to any relations, is not bundled into a
+structure. Constructions that depend on one, such as the Stasheff sums, take it as an argument
+`m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X`. It is bundled
+with the Stasheff identities in `AInfinityCategory`.
 
 `ofGradedLinearMap` and `ofBilinear` take their inputs in terms of the hom spaces
 `(X →ᵍ[R] Y) p`, and hide both `ComposableHom` and the degree arithmetic
@@ -72,15 +75,6 @@ abbrev AInfinityOperation {n : ℕ} (X : Fin (n + 1) → Obj) :=
     ((2 - n : ℤ) • degOne)
 
 end
-
-variable (β R Obj) in
-/-- The data of an A∞-category: a graded `R`-linear quiver together with, for each `n ≥ 1`
-and each composable string of objects `X`, a higher composition mₙ of degree 2 - n from the
-composable hom spaces to the hom space from `X 0` to `X (Fin.last n)`. No relations are
-imposed. -/
-class AInfinityCategoryStruct extends GradedLinearQuiver β R Obj where
-  /-- The higher compositions mₙ. -/
-  m {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) : AInfinityOperation β R X
 
 namespace AInfinityOperation
 

@@ -15,8 +15,8 @@ satisfying the Stasheff identities.
 
 ## Main definitions
 
-* `AInfinityTheory.AInfinityCategory β R Obj`: an A∞-category structure whose higher
-  compositions satisfy the Stasheff identities.
+* `AInfinityTheory.AInfinityCategory β R Obj`: a graded `R`-linear quiver with higher
+  compositions `m` satisfying the Stasheff identities.
 
 ## References
 
@@ -37,15 +37,19 @@ variable (R : Type u) [Semiring R]
 variable (Obj : Type w)
 variable [AddCommGroup β] [Grading β]
 
-/-- An A∞-category: an A∞-category structure whose higher compositions satisfy the
-Stasheff identities in every arity. -/
-class AInfinityCategory extends AInfinityCategoryStruct β R Obj where
+/-- An A∞-category: a graded `R`-linear quiver together with, for each `n ≥ 1` and each
+composable string of objects `X`, a higher composition mₙ of degree 2 - n from the composable
+hom spaces to the hom space from `X 0` to `X (Fin.last n)`, satisfying the Stasheff identities
+in every arity. -/
+class AInfinityCategory extends GradedLinearQuiver β R Obj where
+  /-- The higher compositions mₙ. -/
+  m {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) : AInfinityOperation β R X
   /-- The higher compositions satisfy the Stasheff identities: in every arity `n ≥ 1`, the
   Stasheff sum of any composable string of morphisms vanishes. -/
   stasheffSum_eq_zero {n : ℕ} [NeZero n] {X : Fin (n + 1) → Obj} {deg : Fin n → β}
     (a : ∀ i : Fin n, GradedLinearQuiver.ComposableHom β R X i (deg i)) {d : β}
     (hd : targetDeg 3 deg = d) :
-    stasheffSum a d hd = 0
+    stasheffSum m a d hd = 0
 
 end
 

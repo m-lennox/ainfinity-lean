@@ -18,17 +18,15 @@ least 3, and vanishes.
 
 ## Main definitions
 
-* `AInfinityTheory.AInfinityCategoryStruct.ofArityLeTwo f g`: the A∞-category structure with
-  m₁ given by a family `f` of graded linear maps of degree `1`, m₂ given by a family `g`
-  of bilinear maps of degree `0`, and mₙ = 0 for n ≥ 3.
-* `AInfinityTheory.AInfinityCategory.ofArityLeTwo`: the A∞-category with these operations,
-  from the Stasheff identities in arities 1, 2 and 3.
+* `AInfinityTheory.AInfinityCategory.ofArityLeTwo`: the A∞-category with m₁ given by a family
+  `f` of graded linear maps of degree `1`, m₂ given by a family `g` of bilinear maps of
+  degree `0`, and mₙ = 0 for n ≥ 3, from the Stasheff identities in arities 1, 2 and 3.
 
 ## Implementation notes
 
-The operations of `AInfinityCategoryStruct.ofArityLeTwo f g` read a composable string of
-objects `X` only at `X 0`, `X 1` and `X 2`. Hence, for a concrete index triple, a Stasheff term
-is definitionally an expression in `f` and `g`. The hypotheses of
+These operations, `AInfinityOperation.ofArityLeTwo` applied to `f` and `g` (written `𝐦` in
+this file), read a composable string of objects `X` only at `X 0`, `X 1` and `X 2`. Hence, for
+a concrete index triple, a Stasheff term is definitionally an expression in `f` and `g`. The hypotheses of
 `AInfinityCategory.ofArityLeTwo` are stated in exactly the form produced by
 `stasheffSum_arity_one`, `stasheffSum_arity_two` and `stasheffSum_arity_three`, with all
 intermediate degrees free and constrained by equations, so that they apply without any
@@ -73,28 +71,23 @@ variable {β : Type v} [AddCommGroup β] [Grading β] {R : Type u} [CommSemiring
       (sign (r - degOne)).toMul • g W Y Z e r d h₁ (g W X Y p q e h a b) c +
         g W X Z p e' d (h' ▸ h₁ ▸ h ▸ (add_assoc p q r).symm) a (g X Y Z q r e' h' b c) = 0)
 
-/-- The A∞-category structure whose differential m₁ is given by the graded linear
-maps `f`, whose composition m₂ is given by the bilinear maps `g`, and whose higher
-compositions mₙ for n ≥ 3 vanish. -/
-abbrev AInfinityCategoryStruct.ofArityLeTwo : AInfinityCategoryStruct β R Obj where
-  toGradedLinearQuiver := ‹_›
-  m := AInfinityOperation.ofArityLeTwo (fun X ↦ .ofGradedLinearMap (f (X 0) (X 1)))
-    (fun X ↦ .ofBilinear (g (X 0) (X 1) (X 2)))
+-- The higher compositions with differential m₁ given by the graded linear maps `f`,
+-- composition m₂ given by the bilinear maps `g`, and mₙ = 0 for n ≥ 3.
+local notation "𝐦" => AInfinityOperation.ofArityLeTwo
+  (fun X ↦ AInfinityOperation.ofGradedLinearMap (f (X 0) (X 1)))
+  (fun X ↦ AInfinityOperation.ofBilinear (g (X 0) (X 1) (X 2)))
 
-namespace AInfinityCategoryStruct.ofArityLeTwo
+namespace AInfinityCategory.ofArityLeTwo
 
 lemma m_eq_zero {k : ℕ} [NeZero k] (hk : k ∉ ({1, 2} : Set ℕ)) (X : Fin (k + 1) → Obj) :
-    letI := ofArityLeTwo f g
-    m (β := β) (R := R) X = 0 :=
+    𝐦 X = 0 :=
   AInfinityOperation.ofArityLeTwo_eq_zero _ _ (by simp_all) (by simp_all) X
 
 include differential_differential in
 /-- The arity-one Stasheff identity holds as soon as the differential squares to zero. -/
 lemma stasheffSum_eq_zero_of_arity_one {X : Fin (1 + 1) → Obj} {deg : Fin 1 → β}
     (a : ∀ i : Fin 1, ComposableHom β R X i (deg i)) {d : β} (hd : targetDeg 3 deg = d) :
-    letI := ofArityLeTwo f g
-    stasheffSum a d hd = 0 := by
-  let := ofArityLeTwo f g
+    stasheffSum 𝐦 a d hd = 0 := by
   rw [stasheffSum_arity_one]
   exact differential_differential (X 0) (X 1) _ _ (a 0)
 
@@ -102,9 +95,7 @@ include leibniz in
 /-- The arity-two Stasheff identity holds as soon as the Leibniz rule does. -/
 lemma stasheffSum_eq_zero_of_arity_two {X : Fin (2 + 1) → Obj} {deg : Fin 2 → β}
     (a : ∀ i : Fin 2, ComposableHom β R X i (deg i)) {d : β} (hd : targetDeg 3 deg = d) :
-    letI := ofArityLeTwo f g
-    stasheffSum a d hd = 0 := by
-  let := ofArityLeTwo f g
+    stasheffSum 𝐦 a d hd = 0 := by
   rw [stasheffSum_arity_two]
   exact leibniz (X 0) (X 1) (X 2) _ _ _ _ (a 0) (a 1)
 
@@ -113,15 +104,13 @@ include assoc in
 the Koszul sign: the four terms involving an operation of arity 3 vanish. -/
 lemma stasheffSum_eq_zero_of_arity_three {X : Fin (3 + 1) → Obj} {deg : Fin 3 → β}
     (a : ∀ i : Fin 3, ComposableHom β R X i (deg i)) {d : β} (hd : targetDeg 3 deg = d) :
-    letI := ofArityLeTwo f g
-    stasheffSum a d hd = 0 := by
-  let := ofArityLeTwo f g
-  have hm := fun (k : ℕ) [NeZero k] hk X ↦ m_eq_zero (β := β) (R := R) f g (k := k) hk X
+    stasheffSum 𝐦 a d hd = 0 := by
+  have hm := fun (k : ℕ) [NeZero k] hk X ↦ m_eq_zero f g (k := k) hk X
   rw [stasheffSum_arity_three,
-    stasheffTerm_eq_zero_of_arity_notMem {1, 2} hm a ⟨0, 1, 2, rfl, le_rfl⟩ (by simp) d hd,
-    stasheffTerm_eq_zero_of_arity_notMem {1, 2} hm a ⟨1, 1, 1, rfl, le_rfl⟩ (by simp) d hd,
-    stasheffTerm_eq_zero_of_arity_notMem {1, 2} hm a ⟨2, 1, 0, rfl, le_rfl⟩ (by simp) d hd,
-    stasheffTerm_eq_zero_of_arity_notMem {1, 2} hm a ⟨0, 3, 0, rfl, by decide⟩ (by simp) d hd]
+    stasheffTerm_eq_zero_of_arity_notMem _ {1, 2} hm a ⟨0, 1, 2, rfl, le_rfl⟩ (by simp) d hd,
+    stasheffTerm_eq_zero_of_arity_notMem _ {1, 2} hm a ⟨1, 1, 1, rfl, le_rfl⟩ (by simp) d hd,
+    stasheffTerm_eq_zero_of_arity_notMem _ {1, 2} hm a ⟨2, 1, 0, rfl, le_rfl⟩ (by simp) d hd,
+    stasheffTerm_eq_zero_of_arity_notMem _ {1, 2} hm a ⟨0, 3, 0, rfl, by decide⟩ (by simp) d hd]
   simp only [smul_zero, zero_add, add_zero]
   exact assoc (X 0) (X 1) (X 2) (X 3) _ _ _ (a 0) (a 1) (a 2)
 
@@ -130,26 +119,25 @@ operation of arity at least 3, which vanishes. -/
 lemma stasheffSum_eq_zero_of_four_le {n : ℕ} (hn : 4 ≤ n) {X : Fin (n + 1) → Obj}
     {deg : Fin n → β} (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) {d : β}
     (hd : targetDeg 3 deg = d) :
-    letI := ofArityLeTwo f g
-    stasheffSum a d hd = 0 :=
-  letI := ofArityLeTwo f g
-  stasheffSum_eq_zero_of_arity_notMem {1, 2} (fun _ _ hk X ↦ m_eq_zero f g hk X)
+    stasheffSum 𝐦 a d hd = 0 :=
+  stasheffSum_eq_zero_of_arity_notMem _ {1, 2} (fun _ _ hk X ↦ m_eq_zero f g hk X)
     (fun p ↦ by
       have := p.sum_eq
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       omega)
     a d hd
 
-end AInfinityCategoryStruct.ofArityLeTwo
+end AInfinityCategory.ofArityLeTwo
 
-open AInfinityCategoryStruct.ofArityLeTwo in
+open AInfinityCategory.ofArityLeTwo in
 include differential_differential leibniz assoc in
 /-- An A∞-category whose higher compositions mₙ for n ≥ 3 vanish, with differential
 m₁ given by `f` and composition m₂ given by `g`, from the Stasheff identities in arities
 1, 2 and 3: m₁ squares to zero, m₁ is a derivation of m₂, and m₂ is
 associative, all with Koszul signs. -/
 abbrev AInfinityCategory.ofArityLeTwo : AInfinityCategory β R Obj where
-  __ := AInfinityCategoryStruct.ofArityLeTwo f g
+  toGradedLinearQuiver := ‹_›
+  m := 𝐦
   stasheffSum_eq_zero {n} _ X deg a d hd := by
     rcases n with _ | _ | _ | _ | n
     · exact absurd rfl (NeZero.ne 0)

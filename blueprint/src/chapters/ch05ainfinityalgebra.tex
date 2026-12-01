@@ -20,11 +20,11 @@ component lands in $A(i)$ for any degree $i$ equal to the operation target degre
 $\sum_k d_k + (2-n) \cdot \mathbf{1}$.
 \end{definition}
 
-\begin{definition}[Associated \Ainf{}-category structure]
-%\lean{AInfinityTheory.AInfinityAlgebraStruct.toAInfinityCategoryStruct}
-\label{AInfinityTheory.AInfinityAlgebraStruct.toAInfinityCategoryStruct}
-\uses{AInfinityTheory.AInfinityAlgebraStruct, AInfinityTheory.AInfinityCategoryStruct}
-An \Ainf{}-algebra structure on $A$ determines a one-object \Ainf{}-category structure. Its
+\begin{definition}[Associated one-object quiver with \Ainf{}-operations]
+%\lean{AInfinityTheory.AInfinityAlgebraStruct.toGradedLinearQuiver}
+\label{AInfinityTheory.AInfinityAlgebraStruct.toGradedLinearQuiver}
+\uses{AInfinityTheory.AInfinityAlgebraStruct, AInfinityTheory.AInfinityOperation}
+An \Ainf{}-algebra structure on $A$ determines a one-object graded linear quiver with \Ainf{}-operations. Its
 object type is $\mathrm{PUnit}$, its graded hom-module is the constant family $A$, and its
 operations $m_n$ are those of the algebra.
 \end{definition}
@@ -32,9 +32,9 @@ operations $m_n$ are those of the algebra.
 \begin{definition}[Stasheff sum of an \Ainf{}-algebra structure]
 %\lean{AInfinityTheory.AInfinityAlgebraStruct.stasheffSum}
 \label{AInfinityTheory.AInfinityAlgebraStruct.stasheffSum}
-\uses{AInfinityTheory.AInfinityAlgebraStruct.toAInfinityCategoryStruct, AInfinityTheory.stasheffSum}
+\uses{AInfinityTheory.AInfinityAlgebraStruct.toGradedLinearQuiver, AInfinityTheory.stasheffSum}
 The arity-$n$ Stasheff sum of an \Ainf{}-algebra structure is the indexed Stasheff sum of
-its associated one-object \Ainf{}-category structure, for the unique string of objects.
+its associated one-object quiver with \Ainf{}-operations, for the unique string of objects.
 \end{definition}
 
 \begin{definition}[\Ainf{}-algebra]
@@ -51,5 +51,5 @@ and inputs.
 \label{AInfinityTheory.AInfinityAlgebra.toAInfinityCategory}
 \uses{AInfinityTheory.AInfinityAlgebra, AInfinityTheory.AInfinityCategory}
 An \Ainf{}-algebra determines a one-object \Ainf{}-category, whose underlying
-\Ainf{}-category structure is the associated one-object structure.
+graded linear quiver and operations are the associated one-object ones.
 \end{definition}

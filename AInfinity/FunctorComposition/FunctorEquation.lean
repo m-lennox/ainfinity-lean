@@ -84,11 +84,13 @@ namespace AInfinityFunctorData
 variable {β β' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β'] [Grading β']
   {R : Type*} [Semiring R] {Obj Obj' : Type*}
 
-section AInfinityCategoryStruct
+section Operations
 
-variable [AInfinityCategoryStruct β R Obj] [AInfinityCategoryStruct β' R Obj']
-  (F : AInfinityFunctorData β β' R Obj Obj') {X : Fin (n + 1) → Obj} {deg : Fin n → β}
-  (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
+variable [GradedLinearQuiver β R Obj] [GradedLinearQuiver β' R Obj']
+  (F : AInfinityFunctorData β β' R Obj Obj')
+  (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X)
+  (m' : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj'), AInfinityOperation β' R X)
+  {X : Fin (n + 1) → Obj} {deg : Fin n → β} (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
 
 /-! ### The right-hand side of the functor equation -/
 
@@ -99,8 +101,8 @@ variable [NeZero n]
 /-- The right-hand side of the functor equation of `F` is the value of the composite m' ∘ F of
 the operations of the target with `F`. -/
 theorem compMapSum_eq_comp_map_v (d : β) (hd : targetDeg 2 deg = d) :
-    F.compMapSum a d hd =
-      (((AInfinityCategoryStruct.toFunctorShaped β' R Obj').comp
+    F.compMapSum m' a d hd =
+      (((FunctorShaped.ofAInfinityOperation m').comp
         F.homMap).map X).v deg d hd a :=
   (FunctorShaped.comp_map_v_apply _ _ a hd).symm
 
@@ -114,7 +116,7 @@ open FunctorShaped
 
 local notation "𝟙" => FunctorShaped.id β R Obj
 
-local notation "𝐦" => AInfinityCategoryStruct.toFunctorShaped β R Obj
+local notation "𝐦" => FunctorShaped.ofAInfinityOperation m
 
 variable (p : StasheffIndex n)
 
@@ -136,7 +138,7 @@ lemma total_pick_blockMap_outerComposition_of_ne (x : Fin p.outerComposition.len
 index triple is the inner output of the corresponding Stasheff term. -/
 lemma total_pick_blockMap_outerComposition_middle (d : β) (hd : stasheffInnerDeg deg p = d) :
     Total.of ((pick 𝟙 𝐦 (decide (p.outerMiddle = p.outerMiddle))).2.blockMap a
-      p.outerComposition p.outerMiddle) = Total.of (stasheffInner a p d hd) := by
+      p.outerComposition p.outerMiddle) = Total.of (stasheffInner m a p d hd) := by
   refine (total_pick_blockMap_of_true a _ _ 𝟙 𝐦 (decide_eq_true rfl)).trans ?_
   simp only [blockMap, stasheffInner, Total.of_homCongr]
   refine (𝐦).total_map_congr p.blocksFun_outerComposition_middle _ _ fun u ↦ ?_
@@ -150,7 +152,7 @@ variable [NeZero n]
 /-- A term of the left-hand side of the functor equation of `F` is the term of F ∘ (𝟙 | m)
 indexed by the outer composition of its index triple, with its marked block. -/
 lemma total_mapCompTerm (d : β) (hd : targetDeg 2 deg = d) (d' : β') (hd' : _) :
-    Total.of (F.mapCompTerm a p d hd) =
+    Total.of (F.mapCompTerm m a p d hd) =
       Total.of (F.homMap.compTerm a p.outerComposition
         (fun l ↦ pick 𝟙 𝐦 (decide (l = p.outerMiddle))) d' hd') := by
   simp only [mapCompTerm, compTerm, applyBlocks, Total.of_homCongr]
@@ -160,17 +162,17 @@ lemma total_mapCompTerm (d : β) (hd : targetDeg 2 deg = d) (d' : β') (hd' : _)
   | left i =>
     induction i using Fin.lastCases with
     | last =>
-      exact (total_stasheffInputsOut_middle a p _ rfl).trans
-        (total_pick_blockMap_outerComposition_middle a p _ rfl).symm
+      exact (total_stasheffInputsOut_middle m a p _ rfl).trans
+        (total_pick_blockMap_outerComposition_middle m a p _ rfl).symm
     | cast j =>
       rw [total_stasheffInputsOut_left]
-      refine (total_pick_blockMap_outerComposition_of_ne a p _ (Nat.ne_of_lt j.2) _ ?_).symm
+      refine (total_pick_blockMap_outerComposition_of_ne m a p _ (Nat.ne_of_lt j.2) _ ?_).symm
       have := j.2
       change (j : ℕ) = if (j : ℕ) ≤ p.r then (j : ℕ) else j + p.s - 1
       split_ifs <;> omega
   | right k =>
     rw [total_stasheffInputsOut_right]
-    refine (total_pick_blockMap_outerComposition_of_ne a p _
+    refine (total_pick_blockMap_outerComposition_of_ne m a p _
       (by change p.r + 1 + (k : ℕ) ≠ p.r; omega) _ ?_).symm
     change p.r + p.s + (k : ℕ) =
       if p.r + 1 + (k : ℕ) ≤ p.r then p.r + 1 + (k : ℕ) else p.r + 1 + k + p.s - 1
@@ -193,16 +195,16 @@ lemma compTerm_pick_id_eq_zero (x : Σ c : Composition n, Fin c.length)
 F ∘ (𝟙 | m). -/
 lemma signedStasheffSum_mapCompTerm (d : β) (hd : targetDeg 2 deg = d)
     (hd' : ∀ (c : Composition n) (_ : Fin c.length), _) :
-    signedStasheffSum deg (fun p ↦ F.mapCompTerm a p d hd) =
+    signedStasheffSum deg (fun p ↦ F.mapCompTerm m a p d hd) =
       ∑ c : Composition n, ∑ m : Fin c.length, tailSign deg (c.sizeUpTo (m + 1)) •
         F.homMap.compTerm a c (fun l ↦ pick 𝟙 𝐦 (decide (l = m)))
           (F.degMap d) (hd' c m) := by
   rw [Finset.sum_sigma', Finset.univ_sigma_univ]
   refine Fintype.sum_of_injective StasheffIndex.outerMark StasheffIndex.outerMark_injective _ _
     (fun x hx ↦ ?_) fun p ↦ ?_
-  · rw [F.compTerm_pick_id_eq_zero a x hx, smul_zero]
+  · rw [F.compTerm_pick_id_eq_zero m a x hx, smul_zero]
   · refine congrArg₂ (· • ·) ((stasheffSign_eq_tailSign deg p).trans (congrArg _ ?_))
-      (Total.of_inj.1 (F.total_mapCompTerm a p d hd _ _))
+      (Total.of_inj.1 (F.total_mapCompTerm m a p d hd _ _))
     have := p.sum_eq
     have := p.one_le_s
     change p.r + p.s = p.outerComposition.sizeUpTo (p.r + 1)
@@ -212,14 +214,14 @@ lemma signedStasheffSum_mapCompTerm (d : β) (hd : targetDeg 2 deg = d)
 /-- The left-hand side of the functor equation of `F` is the value of the composite F ∘ (𝟙 | m)
 of `F` with the identity, with one input replaced by the operations of the source. -/
 theorem mapCompSum_eq_compMarked_map_v (d : β) (hd : targetDeg 2 deg = d) :
-    F.mapCompSum a d hd =
+    F.mapCompSum m a d hd =
       ((F.homMap.compMarked 𝟙 𝐦 one_add_one_eq_two).map X).v deg d hd a :=
-  (F.signedStasheffSum_mapCompTerm a d hd _).trans
+  (F.signedStasheffSum_mapCompTerm m a d hd _).trans
     (compMarked_map_v_apply F.homMap 𝟙 𝐦 a one_add_one_eq_two hd).symm
 
 end MapComp
 
-end AInfinityCategoryStruct
+end Operations
 
 end AInfinityFunctorData
 

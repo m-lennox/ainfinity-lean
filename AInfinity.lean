@@ -1,6 +1,6 @@
 import AInfinity.AInfinityCategory
-import AInfinity.AInfinityCategoryStruct
 import AInfinity.AInfinityFunctor
+import AInfinity.AInfinityOperation
 import AInfinity.ArityLeTwo
 import AInfinity.Composition
 import AInfinity.CompositionGather

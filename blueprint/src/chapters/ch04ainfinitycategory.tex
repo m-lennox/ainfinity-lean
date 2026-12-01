@@ -2,13 +2,15 @@
 
 \chapter{A-infinity Categories}
 
-\begin{definition}[\Ainf{}-category structure]
-\lean{AInfinityTheory.AInfinityCategoryStruct}
-\label{AInfinityTheory.AInfinityCategoryStruct}
+\section{Stasheff Identities}
+
+\begin{definition}[\Ainf{}-category]
+\lean{AInfinityTheory.AInfinityCategory}
+\label{AInfinityTheory.AInfinityCategory}
 \leanok
-\uses{AInfinityTheory.GradedLinearQuiver, AInfinityTheory.AInfinityOperation}
-An \Ainf{}-category structure over $R$ with object type $\mathrm{Obj}$ consists of a
-graded $R$-linear quiver
+\uses{AInfinityTheory.GradedLinearQuiver, AInfinityTheory.AInfinityOperation, AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero}
+An \Ainf{}-category over $R$ with object type $\mathrm{Obj}$ consists of a graded $R$-linear
+quiver
 \[
   \Hom : \mathrm{Obj} \to \mathrm{Obj} \to \grMod_R^\beta
 \]
@@ -16,23 +18,12 @@ together with \Ainf{}-operations
 \[
   m_n : \Hom(X_0, X_1) \otimes \dots \otimes \Hom(X_{n-1}, X_n) \to \Hom(X_0, X_n)
 \]
-of degree $(2-n) \cdot \mathbf{1}$ for every positive arity $n \geq 1$. No relations are
-imposed on these operations.
-\end{definition}
-
-\section{Stasheff Identities}
-
-\begin{definition}[\Ainf{}-category]
-\lean{AInfinityTheory.AInfinityCategory}
-\label{AInfinityTheory.AInfinityCategory}
-\leanok
-\uses{AInfinityTheory.AInfinityCategoryStruct, AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero}
-An \Ainf{}-category is an \Ainf{}-category structure whose operations satisfy the
+of degree $(2-n) \cdot \mathbf{1}$ for every positive arity $n \geq 1$, satisfying the
 Stasheff identities in every positive arity.
 \end{definition}
 
 \begin{proposition}[\Ainf{}-categories with vanishing higher operations]
-\lean{AInfinityTheory.AInfinityCategoryStruct.ofArityLeTwo, AInfinityTheory.AInfinityCategory.ofArityLeTwo}
+\lean{AInfinityTheory.AInfinityOperation.ofArityLeTwo, AInfinityTheory.AInfinityCategory.ofArityLeTwo}
 \label{AInfinityTheory.AInfinityCategory.ofArityLeTwo}
 \leanok
 \uses{AInfinityTheory.AInfinityCategory, AInfinityTheory.stasheffSum}
@@ -96,7 +87,7 @@ gradings $\beta$ and $\beta'$; the functor then carries a homomorphism of
 gradings $\beta \to \beta'$ along which degrees are translated.
 
 \begin{definition}[Functor-shaped map]
-\lean{AInfinityTheory.FunctorShaped, AInfinityTheory.AInfinityCategoryStruct.toFunctorShaped, AInfinityTheory.FunctorShaped.id}
+\lean{AInfinityTheory.FunctorShaped, AInfinityTheory.FunctorShaped.ofAInfinityOperation, AInfinityTheory.FunctorShaped.id}
 \label{AInfinityTheory.FunctorShaped}
 \leanok
 \uses{AInfinityTheory.GradedLinearQuiver, AInfinityTheory.GradingHom, AInfinityTheory.GradedMultilinearMap}
@@ -111,7 +102,7 @@ of degree $(s-n) \cdot \mathbf{1}$, where a degree $b \in \beta$ on the left cor
 image in $\beta'$ on the right. No relations are imposed. In reduced degrees, every $\Phi_n$ has
 degree $s - 1$.
 
-The operations $m_n$ of an \Ainf{}-category structure, of degree $(2-n) \cdot \mathbf{1}$, form a
+A family of \Ainf{}-operations $m_n$, of degree $(2-n) \cdot \mathbf{1}$, form a
 functor-shaped map of degree $2$ over the identity. The identity $\mathbb{1}$ is the
 functor-shaped map of degree $1$ over the identity whose unary component is the identity
 and whose other components vanish.
@@ -163,8 +154,8 @@ of \Ainf{}-functor data has the composite of the components of $G$ and of $F$ as
 \lean{AInfinityTheory.AInfinityFunctorData.mapCompSum, AInfinityTheory.AInfinityFunctorData.compMapSum, AInfinityTheory.AInfinityFunctor.mapCompSum_eq_compMapSum, AInfinityTheory.AInfinityFunctorData.compMapSum_eq_comp_map_v, AInfinityTheory.AInfinityFunctorData.mapCompSum_eq_compMarked_map_v, AInfinityTheory.AInfinityFunctor.compMarked_id_eq_comp}
 \label{AInfinityTheory.AInfinityFunctor.mapCompSum_eq_compMapSum}
 \leanok
-\uses{AInfinityTheory.AInfinityFunctorData, AInfinityTheory.AInfinityCategoryStruct, AInfinityTheory.signedStasheffSum, AInfinityTheory.targetDeg, AInfinityTheory.FunctorShaped.comp}
-Fix \Ainf{}-category structures with operations $m$ on the source and $m'$ on the target. For composable
+\uses{AInfinityTheory.AInfinityFunctorData, AInfinityTheory.AInfinityOperation, AInfinityTheory.signedStasheffSum, AInfinityTheory.targetDeg, AInfinityTheory.FunctorShaped.comp}
+Fix families of \Ainf{}-operations $m$ on the source and $m'$ on the target. For composable
 inputs $a_1,\dots,a_n$, the left-hand side of the arity-$n$ functor equation is
 the signed Stasheff sum
 \[

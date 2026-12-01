@@ -59,8 +59,8 @@ nonempty interval of inputs fed to the inner operation.
 \lean{AInfinityTheory.stasheffTerm}
 \label{AInfinityTheory.stasheffTerm}
 \leanok
-\uses{AInfinityTheory.GradedLinearQuiver.ComposableHom, AInfinityTheory.AInfinityCategoryStruct, AInfinityTheory.StasheffIndex, AInfinityTheory.targetDeg}
-Fix an \Ainf{}-category structure with operations $m$. For a Stasheff index $(r,s,t)$ of arity $n$, the
+\uses{AInfinityTheory.GradedLinearQuiver.ComposableHom, AInfinityTheory.AInfinityOperation, AInfinityTheory.StasheffIndex, AInfinityTheory.targetDeg}
+Fix a family $m$ of \Ainf{}-operations. For a Stasheff index $(r,s,t)$ of arity $n$, the
 indexed Stasheff term is obtained by first applying the inner $s$-ary operation in
 positions $r,\dots,r+s-1$ and then applying the outer $(r+1+t)$-ary operation to
 the collapsed string. It lies in $\Hom(X_0,X_n)$ in any degree equal to the
@@ -114,7 +114,7 @@ equal to the Stasheff target degree.
 \label{AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero}
 \leanok
 \uses{AInfinityTheory.stasheffSum}
-The operations of an \Ainf{}-category structure satisfy the Stasheff identities if every
+A family of \Ainf{}-operations satisfies the Stasheff identities if every
 indexed Stasheff sum vanishes, for every positive arity, string of objects, choice of
 input degrees and composable inputs.
 \end{definition}

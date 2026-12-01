@@ -99,19 +99,25 @@ namespace AInfinityFunctor
 variable [AInfinityCategory β R Obj] [AInfinityCategory β' R Obj'] [AInfinityCategory β'' R Obj'']
   [AInfinityCategory β''' R Obj''']
 
+/-! The operations of the A∞-categories, as functor-shaped maps. -/
+
+local notation "𝐦" =>
+  FunctorShaped.ofAInfinityOperation (AInfinityCategory.m (β := β) (R := R) (Obj := Obj))
+local notation "𝐦'" =>
+  FunctorShaped.ofAInfinityOperation (AInfinityCategory.m (β := β') (R := R) (Obj := Obj'))
+local notation "𝐦''" =>
+  FunctorShaped.ofAInfinityOperation (AInfinityCategory.m (β := β'') (R := R) (Obj := Obj''))
+
 /-! ### The functor equations as equalities of functor-shaped maps -/
 
 /-- The A∞-functor equations of `F`, as an equality of functor-shaped maps:
 F ∘ (𝟙 | m) = m' ∘ F. -/
 theorem compMarked_id_eq_comp (F : AInfinityFunctor β β' R Obj Obj') :
-    F.homMap.compMarked (FunctorShaped.id β R Obj)
-        (AInfinityCategoryStruct.toFunctorShaped β R Obj) one_add_one_eq_two =
-      (AInfinityCategoryStruct.toFunctorShaped β' R Obj').comp
-        F.homMap := by
+    F.homMap.compMarked (FunctorShaped.id β R Obj) 𝐦 one_add_one_eq_two = 𝐦'.comp F.homMap := by
   ext n _ X deg a j hj
-  exact (F.toAInfinityFunctorData.mapCompSum_eq_compMarked_map_v a j hj).symm.trans
+  exact (F.toAInfinityFunctorData.mapCompSum_eq_compMarked_map_v _ a j hj).symm.trans
     ((F.mapCompSum_eq_compMapSum a hj).trans
-      (F.toAInfinityFunctorData.compMapSum_eq_comp_map_v a j hj))
+      (F.toAInfinityFunctorData.compMapSum_eq_comp_map_v _ a j hj))
 
 section Comp
 
@@ -120,18 +126,12 @@ variable (G : AInfinityFunctor β' β'' R Obj' Obj'') (F : AInfinityFunctor β �
 /-- The A∞-functor equations of a composite, as an equality of functor-shaped maps:
 (G ∘ F) ∘ (𝟙 | m) = m'' ∘ (G ∘ F). -/
 theorem comp_compMarked_id_eq_comp :
-    (G.homMap.comp F.homMap).compMarked
-        (FunctorShaped.id β R Obj)
-        (AInfinityCategoryStruct.toFunctorShaped β R Obj) one_add_one_eq_two =
-      (AInfinityCategoryStruct.toFunctorShaped β'' R Obj'').comp
-        (G.homMap.comp F.homMap) := by
-  have h₁ := FunctorShaped.comp_compMarked G.homMap
-    F.homMap (FunctorShaped.id β R Obj)
-    (AInfinityCategoryStruct.toFunctorShaped β R Obj) one_add_one_eq_two
+    (G.homMap.comp F.homMap).compMarked (FunctorShaped.id β R Obj) 𝐦 one_add_one_eq_two =
+      𝐦''.comp (G.homMap.comp F.homMap) := by
+  have h₁ := FunctorShaped.comp_compMarked G.homMap F.homMap (FunctorShaped.id β R Obj) 𝐦
+    one_add_one_eq_two
   rw [FunctorShaped.comp_id, F.compMarked_id_eq_comp] at h₁
-  have h₂ := FunctorShaped.compMarked_comp G.homMap
-    (FunctorShaped.id β' R Obj')
-    (AInfinityCategoryStruct.toFunctorShaped β' R Obj') F.homMap
+  have h₂ := FunctorShaped.compMarked_comp G.homMap (FunctorShaped.id β' R Obj') 𝐦' F.homMap
     one_add_one_eq_two
   rw [FunctorShaped.id_comp, G.compMarked_id_eq_comp] at h₂
   exact h₁.trans (h₂.symm.trans (FunctorShaped.comp_assoc _ _ _))
@@ -140,8 +140,10 @@ theorem comp_compMarked_id_eq_comp :
 theorem comp_mapCompSum_eq_compMapSum {X : Fin (n + 1) → Obj} {deg : Fin n → β}
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) [NeZero n] {d : β}
     (hd : targetDeg 2 deg = d) :
-    (G.toAInfinityFunctorData.comp F.toAInfinityFunctorData).mapCompSum a d hd =
-      (G.toAInfinityFunctorData.comp F.toAInfinityFunctorData).compMapSum a d hd := by
+    (G.toAInfinityFunctorData.comp F.toAInfinityFunctorData).mapCompSum
+        AInfinityCategory.m a d hd =
+      (G.toAInfinityFunctorData.comp F.toAInfinityFunctorData).compMapSum
+        AInfinityCategory.m a d hd := by
   rw [AInfinityFunctorData.mapCompSum_eq_compMarked_map_v,
     AInfinityFunctorData.compMapSum_eq_comp_map_v]
   exact congrArg (fun Ψ : FunctorShaped R _ _ 2 ↦ (Ψ.map X).v deg d hd a)

@@ -6,7 +6,7 @@ Authors: Zhan Shi, Marco David
 module
 
 public import Mathlib.Algebra.Module.BigOperators
-public import AInfinity.AInfinityCategoryStruct
+public import AInfinity.AInfinityOperation
 public import AInfinity.Composition
 
 /-! # Functor-shaped maps
@@ -34,8 +34,8 @@ of degree (s - n) · 1, for a fixed integer `s`.
   m' of an A∞-category, m' ∘ F is the right-hand side of the A∞-functor equation of `F`.
 * `AInfinityTheory.FunctorShaped.id`: the identity, with `s = 1`: its unary component
   is the identity and its other components vanish.
-* `AInfinityTheory.AInfinityCategoryStruct.toFunctorShaped`: the operations mₙ of an
-  A∞-category structure, as a functor-shaped map with `s = 2`.
+* `AInfinityTheory.FunctorShaped.ofAInfinityOperation`: a family of higher compositions mₙ,
+  as a functor-shaped map with `s = 2`.
 
 Functor-shaped maps over `obj` and `degMap` of a fixed degree `s` form an additive
 commutative group, with componentwise operations.
@@ -530,25 +530,27 @@ end Identity
 
 end FunctorShaped
 
-/-! ### The operations of an A∞-category structure -/
+/-! ### Higher compositions as functor-shaped maps -/
 
-namespace AInfinityCategoryStruct
+namespace FunctorShaped
 
 variable {β : Type*} [AddCommGroup β] [Grading β] {R : Type*} [Semiring R] {Obj : Type*}
-  [AInfinityCategoryStruct β R Obj]
+  [GradedLinearQuiver β R Obj]
 
-variable (β R Obj) in
-/-- The higher compositions mₙ of an A∞-category structure, of degree 2 - n, as a functor-shaped
-map with `s = 2` over the identity. -/
-def toFunctorShaped :
+/-- A family of higher compositions mₙ, of degree 2 - n, as a functor-shaped map with `s = 2`
+over the identity. -/
+def ofAInfinityOperation
+    (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X) :
     FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2 where
   map X := m X
 
 @[simp]
-lemma toFunctorShaped_map {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) :
-    (toFunctorShaped β R Obj).map X = m X :=
+lemma ofAInfinityOperation_map
+    (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X)
+    {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) :
+    (ofAInfinityOperation m).map X = m X :=
   rfl
 
-end AInfinityCategoryStruct
+end FunctorShaped
 
 end AInfinityTheory

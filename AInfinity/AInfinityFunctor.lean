@@ -57,6 +57,10 @@ right-hand side are Mathlib's `Composition n`, and its terms are the terms
 `FunctorShaped.compTerm` of the composite m' ∘ F. Changes of objects are transported
 with `homCongr`.
 
+`mapCompSum` takes the operations `m` of the source and `compMapSum` the operations `m'` of the
+target as arguments, so that they make sense for A∞-functor data between graded linear quivers
+with any operations. `AInfinityFunctor` instantiates them with `AInfinityCategory.m`.
+
 `mapCompSum` and `compMapSum` are named in order of application: a functor component applied
 to a composition, and a composition of functor components. As functor-shaped maps, the
 two sides are the composites F ∘ (𝟙 | m) and m' ∘ F, see
@@ -113,10 +117,12 @@ namespace AInfinityFunctorData
 variable {β β' : Type*} [AddCommGroup β] [Grading β] [AddCommGroup β']
   [Grading β'] {R : Type*} [Semiring R] {Obj Obj' : Type*}
 
-section AInfinityCategoryStruct
+section Operations
 
-variable [AInfinityCategoryStruct β R Obj] [AInfinityCategoryStruct β' R Obj']
+variable [GradedLinearQuiver β R Obj] [GradedLinearQuiver β' R Obj']
 variable (F : AInfinityFunctorData β β' R Obj Obj')
+variable (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X)
+variable (m' : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj'), AInfinityOperation β' R X)
 variable {X : Fin (n + 1) → Obj} {deg : Fin n → β}
 variable (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
 
@@ -130,13 +136,13 @@ def mapCompTerm (p : StasheffIndex n) (d : β) (hd : targetDeg 2 deg = d) :
     (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
   homCongr R (by simp) (by simp) rfl
     ((F.homMap.map (stasheffObjOut X p)).v (stasheffDegOut deg p) d
-      ((targetDeg_stasheffDegOut deg p).trans hd) (stasheffInputsOut a p))
+      ((targetDeg_stasheffDegOut deg p).trans hd) (stasheffInputsOut m a p))
 
 /-- The left-hand side of the arity-n functor equation, with the Koszul signs of the Stasheff
 identities, in degree `F.degMap d` for any `d` equal to the degree of mₙ(a₁, …, aₙ). -/
 def mapCompSum (d : β) (hd : targetDeg 2 deg = d) :
     (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
-  signedStasheffSum deg fun p ↦ F.mapCompTerm a p d hd
+  signedStasheffSum deg fun p ↦ F.mapCompTerm m a p d hd
 
 /-! ### The right-hand side of the functor equation -/
 
@@ -146,7 +152,7 @@ components on the k blocks of c, in degree `F.degMap d` for any `d` equal to the
 mₙ(a₁, …, aₙ). It is the term of the composite m' ∘ F indexed by c. -/
 def compMapTerm [NeZero n] (c : Composition n) (d : β) (hd : targetDeg 2 deg = d) :
     (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
-  (AInfinityCategoryStruct.toFunctorShaped β' R Obj').compTerm a c
+  (FunctorShaped.ofAInfinityOperation m').compTerm a c
     (fun _ ↦ ⟨1, F.homMap⟩) (F.degMap d)
     (FunctorShaped.comp_deg F.degMap (GradingHom.id β') deg c hd)
 
@@ -154,9 +160,9 @@ def compMapTerm [NeZero n] (c : Composition n) (d : β) (hd : targetDeg 2 deg = 
 `n`, in degree `F.degMap d` for any `d` equal to the degree of mₙ(a₁, …, aₙ). -/
 def compMapSum [NeZero n] (d : β) (hd : targetDeg 2 deg = d) :
     (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
-  ∑ c : Composition n, F.compMapTerm a c d hd
+  ∑ c : Composition n, F.compMapTerm m' a c d hd
 
-end AInfinityCategoryStruct
+end Operations
 
 end AInfinityFunctorData
 
@@ -172,8 +178,8 @@ structure AInfinityFunctor (β β' : Type*) [AddCommGroup β] [Grading β]
   mapCompSum_eq_compMapSum {n : ℕ} [NeZero n] {X : Fin (n + 1) → Obj} {deg : Fin n → β}
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) {d : β}
     (hd : targetDeg 2 deg = d) :
-    toAInfinityFunctorData.mapCompSum a d hd =
-      toAInfinityFunctorData.compMapSum a d hd
+    toAInfinityFunctorData.mapCompSum AInfinityCategory.m a d hd =
+      toAInfinityFunctorData.compMapSum AInfinityCategory.m a d hd
 
 namespace AInfinityFunctor
 

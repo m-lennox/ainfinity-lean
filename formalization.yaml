@@ -248,7 +248,7 @@ alignment:
       status: "defined"
     - source: "Blueprint, Definition (A∞-operation)"
       lean: "AInfinityTheory.AInfinityOperation"
-      module: "AInfinity.AInfinityCategoryStruct"
+      module: "AInfinity.AInfinityOperation"
       status: "defined"
     - source: "Blueprint, Definition (Stasheff index)"
       lean: "AInfinityTheory.StasheffIndex"
@@ -270,10 +270,6 @@ alignment:
       lean: "AInfinityTheory.stasheffSum"
       module: "AInfinity.Stasheff"
       status: "defined"
-    - source: "Blueprint, Definition (A∞-category structure)"
-      lean: "AInfinityTheory.AInfinityCategoryStruct"
-      module: "AInfinity.AInfinityCategoryStruct"
-      status: "defined"
     - source: "Blueprint, Definition (A∞-category)"
       lean: "AInfinityTheory.AInfinityCategory"
       module: "AInfinity.AInfinityCategory"
@@ -290,7 +286,7 @@ alignment:
       module: "AInfinity.ArityLeTwo"
       status: "proved"
       note: >-
-        Together with `AInfinityTheory.AInfinityCategoryStruct.ofArityLeTwo`. The Stasheff
+        Together with `AInfinityTheory.AInfinityOperation.ofArityLeTwo`. The Stasheff
         identities reduce to `d² = 0`, the Leibniz rule and associativity, with Koszul signs.
     - source: "Blueprint, Proposition (DG categories are A∞-categories)"
       lean: "AInfinityTheory.DGCategory.aInfinityCategory"

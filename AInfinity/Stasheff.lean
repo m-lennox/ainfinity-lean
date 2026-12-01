@@ -5,12 +5,12 @@ Authors: Annie Yao, Marco David, Zhan Shi
 -/
 module
 
-public import AInfinity.AInfinityCategoryStruct
+public import AInfinity.AInfinityOperation
 public import AInfinity.StasheffIndex
 
 /-! # The Stasheff identities
 
-Given a graded `R`-linear quiver with higher compositions
+Given a graded `R`-linear quiver with a family `m` of higher compositions
 mₙ : Hom(X₀, X₁) ⊗ ⋯ ⊗ Hom(Xₙ₋₁, Xₙ) → Hom(X₀, Xₙ) of degree 2 - n, the arity-n Stasheff
 identity states that
 $$\sum_{r + s + t = n,\ s \ge 1} (-1)^{\|a_{r+s+1}\| + \dots + \|a_n\|}
@@ -35,6 +35,8 @@ invisible (`total_stasheffInputsOut_left`, `total_stasheffInputsOut_middle`,
 * `AInfinityTheory.stasheffTerm`: the (r, s, t) summand of the Stasheff sum.
 * `AInfinityTheory.stasheffSum`: the signed Stasheff sum in arity n.
 
+All of these take the family of operations `m` as their first explicit argument.
+
 ## Main results
 
 * `AInfinityTheory.stasheffTerm_eq_zero_of_arity_notMem`: if `m` vanishes in every arity
@@ -58,10 +60,10 @@ namespace AInfinityTheory
 universe u v w
 
 open GradedLinearQuiver
-open AInfinityCategoryStruct (m)
 
 variable {β : Type v} [AddCommGroup β] [Grading β]
-variable {R : Type u} [Semiring R] {Obj : Type w} [AInfinityCategoryStruct β R Obj]
+variable {R : Type u} [Semiring R] {Obj : Type w} [GradedLinearQuiver β R Obj]
+variable (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X)
 variable {n : ℕ} {X : Fin (n + 1) → Obj} {deg : Fin n → β}
 variable (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (p : StasheffIndex n)
 
@@ -71,6 +73,7 @@ def stasheffInputsIn :
     ∀ j : Fin p.s, ComposableHom β R (stasheffObjIn X p) j (stasheffDegIn deg p j) :=
   fun j ↦ a (p.innerIndex j)
 
+omit [AddCommGroup β] [Grading β] in
 @[simp]
 lemma stasheffInputsIn_apply (j : Fin p.s) : stasheffInputsIn a p j = a (p.innerIndex j) :=
   rfl
@@ -88,116 +91,117 @@ def stasheffInputsOut :
     ∀ i : Fin (p.r + 1 + p.t), ComposableHom β R (stasheffObjOut X p) i (stasheffDegOut deg p i) :=
   Fin.addCases
     (Fin.snoc (fun j ↦ homCongr R (by simp) (by simp) (by simp) (a (p.leftIndex j)))
-      (homCongr R (by simp) (by simp) (by simp) (stasheffInner a p _ rfl)))
+      (homCongr R (by simp) (by simp) (by simp) (stasheffInner m a p _ rfl)))
     fun k ↦ homCongr R (by simp) (by simp) (by simp) (a (p.rightIndex k))
 
 /-- Before the inner output, the inputs of the outer operation are the original inputs. -/
 @[simp]
 lemma total_stasheffInputsOut_left (j : Fin p.r) :
-    Total.of (stasheffInputsOut a p (j.castSucc.castAdd p.t)) = Total.of (a (p.leftIndex j)) := by
+    Total.of (stasheffInputsOut m a p (j.castSucc.castAdd p.t)) = Total.of (a (p.leftIndex j)) := by
   simp [stasheffInputsOut]
 
 /-- After the inner output, the inputs of the outer operation are the original inputs. -/
 @[simp]
 lemma total_stasheffInputsOut_right (k : Fin p.t) :
-    Total.of (stasheffInputsOut a p (k.natAdd (p.r + 1))) = Total.of (a (p.rightIndex k)) := by
+    Total.of (stasheffInputsOut m a p (k.natAdd (p.r + 1))) = Total.of (a (p.rightIndex k)) := by
   simp [stasheffInputsOut]
 
 /-- The middle input of the outer operation is the inner output. -/
 lemma total_stasheffInputsOut_middle (d : β) (hd : stasheffInnerDeg deg p = d) :
-    Total.of (stasheffInputsOut a p p.middleIndex) = Total.of (stasheffInner a p d hd) := by
+    Total.of (stasheffInputsOut m a p p.middleIndex) = Total.of (stasheffInner m a p d hd) := by
   subst hd
   simp [stasheffInputsOut]
 
 lemma stasheffInputsOut_middle_eq_zero_of_inner_eq_zero
-    (hinner : ∀ d hd, stasheffInner a p d hd = 0) :
-    stasheffInputsOut a p p.middleIndex = 0 := by
+    (hinner : ∀ d hd, stasheffInner m a p d hd = 0) :
+    stasheffInputsOut m a p p.middleIndex = 0 := by
   simp [stasheffInputsOut, hinner]
 
 /-- The outer value of the (r, s, t) summand: the operation of arity r + 1 + t applied to
-`stasheffInputsOut a p`, in any degree `d` equal to its degree. -/
+`stasheffInputsOut m a p`, in any degree `d` equal to its degree. -/
 def stasheffOuter (d : β) (hd : targetDeg 2 (stasheffDegOut deg p) = d) :
     (stasheffObjOut X p 0 →ᵍ[R] stasheffObjOut X p (Fin.last (p.r + 1 + p.t))) d :=
-  (m (stasheffObjOut X p)).v (stasheffDegOut deg p) d hd (stasheffInputsOut a p)
+  (m (stasheffObjOut X p)).v (stasheffDegOut deg p) d hd (stasheffInputsOut m a p)
 
 /-- The (r, s, t) summand of the Stasheff sum, without its Koszul sign: the outer value
 `stasheffOuter`, transported to the hom space from `X 0` to `X (Fin.last n)`, in any degree `d`
 equal to the Stasheff target degree. -/
 def stasheffTerm (d : β) (hd : targetDeg 3 deg = d) : (X 0 →ᵍ[R] X (Fin.last n)) d :=
-  homCongr R (by simp) (by simp) rfl (stasheffOuter a p d ((stasheffDegOut_sum deg p).trans hd))
+  homCongr R (by simp) (by simp) rfl
+    (stasheffOuter m a p d ((stasheffDegOut_sum deg p).trans hd))
 
 lemma stasheffInner_eq_zero_of_map_eq_zero
-    (hm : ∀ d hd, (m (R := R) (stasheffObjIn X p)).v (stasheffDegIn deg p) d hd = 0)
+    (hm : ∀ d hd, (m (stasheffObjIn X p)).v (stasheffDegIn deg p) d hd = 0)
     (d : β) (hd : stasheffInnerDeg deg p = d) :
-    stasheffInner a p d hd = 0 := by
+    stasheffInner m a p d hd = 0 := by
   simp [stasheffInner, hm d hd]
 
 lemma stasheffOuter_eq_zero_of_map_eq_zero
-    (hm : ∀ d hd, (m (R := R) (stasheffObjOut X p)).v (stasheffDegOut deg p) d hd = 0)
+    (hm : ∀ d hd, (m (stasheffObjOut X p)).v (stasheffDegOut deg p) d hd = 0)
     (d : β) (hd : targetDeg 2 (stasheffDegOut deg p) = d) :
-    stasheffOuter a p d hd = 0 := by
+    stasheffOuter m a p d hd = 0 := by
   rw [stasheffOuter, hm, zero_apply]
 
 lemma stasheffOuter_eq_zero_of_inner_eq_zero
-    (hinner : ∀ d hd, stasheffInner a p d hd = 0)
+    (hinner : ∀ d hd, stasheffInner m a p d hd = 0)
     (d : β) (hd : targetDeg 2 (stasheffDegOut deg p) = d) :
-    stasheffOuter a p d hd = 0 :=
+    stasheffOuter m a p d hd = 0 :=
   MultilinearMap.map_coord_zero ((m (stasheffObjOut X p)).v (stasheffDegOut deg p) d hd)
-    p.middleIndex (stasheffInputsOut_middle_eq_zero_of_inner_eq_zero a p hinner)
+    p.middleIndex (stasheffInputsOut_middle_eq_zero_of_inner_eq_zero m a p hinner)
 
 lemma stasheffTerm_eq_zero_iff_outer_eq_zero (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffTerm a p d hd = 0 ↔
-      stasheffOuter a p d ((stasheffDegOut_sum deg p).trans hd) = 0 :=
+    stasheffTerm m a p d hd = 0 ↔
+      stasheffOuter m a p d ((stasheffDegOut_sum deg p).trans hd) = 0 :=
   (homCongr R _ _ rfl).map_eq_zero_iff
 
 lemma stasheffTerm_eq_zero_of_outer_map_eq_zero
-    (hm : ∀ d hd, (m (R := R) (stasheffObjOut X p)).v (stasheffDegOut deg p) d hd = 0)
+    (hm : ∀ d hd, (m (stasheffObjOut X p)).v (stasheffDegOut deg p) d hd = 0)
     (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffTerm a p d hd = 0 :=
-  (stasheffTerm_eq_zero_iff_outer_eq_zero a p d hd).2
-    (stasheffOuter_eq_zero_of_map_eq_zero a p hm _ _)
+    stasheffTerm m a p d hd = 0 :=
+  (stasheffTerm_eq_zero_iff_outer_eq_zero m a p d hd).2
+    (stasheffOuter_eq_zero_of_map_eq_zero m a p hm _ _)
 
 lemma stasheffTerm_eq_zero_of_inner_map_eq_zero
-    (hm : ∀ d hd, (m (R := R) (stasheffObjIn X p)).v (stasheffDegIn deg p) d hd = 0)
+    (hm : ∀ d hd, (m (stasheffObjIn X p)).v (stasheffDegIn deg p) d hd = 0)
     (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffTerm a p d hd = 0 :=
-  (stasheffTerm_eq_zero_iff_outer_eq_zero a p d hd).2
-    (stasheffOuter_eq_zero_of_inner_eq_zero a p
-      (stasheffInner_eq_zero_of_map_eq_zero a p hm) _ _)
+    stasheffTerm m a p d hd = 0 :=
+  (stasheffTerm_eq_zero_iff_outer_eq_zero m a p d hd).2
+    (stasheffOuter_eq_zero_of_inner_eq_zero m a p
+      (stasheffInner_eq_zero_of_map_eq_zero m a p hm) _ _)
 
-/-- The full Stasheff sum in arity n, with Koszul signs, in any degree `d` equal to the
-Stasheff target degree. -/
+/-- The full Stasheff sum of the operations `m` in arity n, with Koszul signs, in any degree `d`
+equal to the Stasheff target degree. -/
 def stasheffSum (d : β) (hd : targetDeg 3 deg = d) : (X 0 →ᵍ[R] X (Fin.last n)) d :=
-  signedStasheffSum deg fun q => stasheffTerm a q d hd
+  signedStasheffSum deg fun q => stasheffTerm m a q d hd
 
 /-- If `m` vanishes in every arity outside `S`, a Stasheff term vanishes unless both its
 inner and its outer arity lie in `S`. -/
 lemma stasheffTerm_eq_zero_of_arity_notMem (S : Set ℕ)
-    (hm : ∀ (k : ℕ) [NeZero k], k ∉ S → ∀ X : Fin (k + 1) → Obj, m (β := β) (R := R) X = 0)
+    (hm : ∀ (k : ℕ) [NeZero k], k ∉ S → ∀ X : Fin (k + 1) → Obj, m X = 0)
     {n : ℕ} {X : Fin (n + 1) → Obj} {deg : Fin n → β}
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (p : StasheffIndex n)
     (hS : p.s ∉ S ∨ p.r + 1 + p.t ∉ S) (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffTerm a p d hd = 0 := by
+    stasheffTerm m a p d hd = 0 := by
   rcases hS with hS | hS
-  · exact stasheffTerm_eq_zero_of_inner_map_eq_zero a p
+  · exact stasheffTerm_eq_zero_of_inner_map_eq_zero m a p
       (fun d hd => by simp only [hm p.s hS]; rfl) d hd
-  · exact stasheffTerm_eq_zero_of_outer_map_eq_zero a p
+  · exact stasheffTerm_eq_zero_of_outer_map_eq_zero m a p
       (fun d hd => by simp only [hm _ hS]; rfl) d hd
 
 /-- If `m` vanishes in every arity outside `S`, the arity-n Stasheff sum vanishes as soon as
 every index triple has its inner or its outer arity outside `S`. -/
 lemma stasheffSum_eq_zero_of_arity_notMem (S : Set ℕ)
-    (hm : ∀ (k : ℕ) [NeZero k], k ∉ S → ∀ X : Fin (k + 1) → Obj, m (β := β) (R := R) X = 0)
+    (hm : ∀ (k : ℕ) [NeZero k], k ∉ S → ∀ X : Fin (k + 1) → Obj, m X = 0)
     {n : ℕ} {X : Fin (n + 1) → Obj} {deg : Fin n → β}
     (hS : ∀ p : StasheffIndex n, p.s ∉ S ∨ p.r + 1 + p.t ∉ S)
     (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffSum a d hd = 0 :=
-  signedStasheffSum_eq_zero fun p => stasheffTerm_eq_zero_of_arity_notMem S hm a p (hS p) d hd
+    stasheffSum m a d hd = 0 :=
+  signedStasheffSum_eq_zero fun p => stasheffTerm_eq_zero_of_arity_notMem m S hm a p (hS p) d hd
 
 /-- In arity 1, the Stasheff sum is the single term m₁(m₁(a₁)). -/
 lemma stasheffSum_arity_one {X : Fin (1 + 1) → Obj} {deg : Fin 1 → β}
     (a : ∀ i : Fin 1, ComposableHom β R X i (deg i)) (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffSum a d hd = stasheffTerm a ⟨0, 1, 0, rfl, le_rfl⟩ d hd := by
+    stasheffSum m a d hd = stasheffTerm m a ⟨0, 1, 0, rfl, le_rfl⟩ d hd := by
   rw [stasheffSum, signedStasheffSum, StasheffIndex.univ_one, Finset.sum_singleton]
   exact one_smul _ _
 
@@ -206,10 +210,10 @@ m₂(a₁, m₁(a₂)) and m₁(m₂(a₁, a₂)), with the Koszul sign (-1)^‖
 first. -/
 lemma stasheffSum_arity_two {X : Fin (2 + 1) → Obj} {deg : Fin 2 → β}
     (a : ∀ i : Fin 2, ComposableHom β R X i (deg i)) (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffSum a d hd =
-      (sign (deg 1 - degOne)).toMul • stasheffTerm a ⟨0, 1, 1, rfl, le_rfl⟩ d hd +
-        stasheffTerm a ⟨1, 1, 0, rfl, le_rfl⟩ d hd +
-        stasheffTerm a ⟨0, 2, 0, rfl, one_le_two⟩ d hd := by
+    stasheffSum m a d hd =
+      (sign (deg 1 - degOne)).toMul • stasheffTerm m a ⟨0, 1, 1, rfl, le_rfl⟩ d hd +
+        stasheffTerm m a ⟨1, 1, 0, rfl, le_rfl⟩ d hd +
+        stasheffTerm m a ⟨0, 2, 0, rfl, one_le_two⟩ d hd := by
   rw [stasheffSum, signedStasheffSum, StasheffIndex.univ_two, Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_singleton]
   simp only [stasheffSign, Fin.prod_univ_one, Fin.prod_univ_zero, one_smul, add_assoc]
@@ -219,14 +223,14 @@ lemma stasheffSum_arity_two {X : Fin (2 + 1) → Obj} {deg : Fin 2 → β}
 the Koszul signs given by `stasheffSign`. -/
 lemma stasheffSum_arity_three {X : Fin (3 + 1) → Obj} {deg : Fin 3 → β}
     (a : ∀ i : Fin 3, ComposableHom β R X i (deg i)) (d : β) (hd : targetDeg 3 deg = d) :
-    stasheffSum a d hd =
+    stasheffSum m a d hd =
       ((sign (deg 1 - degOne)).toMul * (sign (deg 2 - degOne)).toMul) •
-          stasheffTerm a ⟨0, 1, 2, rfl, le_rfl⟩ d hd +
-        (sign (deg 2 - degOne)).toMul • stasheffTerm a ⟨1, 1, 1, rfl, le_rfl⟩ d hd +
-        stasheffTerm a ⟨2, 1, 0, rfl, le_rfl⟩ d hd +
-        (sign (deg 2 - degOne)).toMul • stasheffTerm a ⟨0, 2, 1, rfl, one_le_two⟩ d hd +
-        stasheffTerm a ⟨1, 2, 0, rfl, one_le_two⟩ d hd +
-        stasheffTerm a ⟨0, 3, 0, rfl, by decide⟩ d hd := by
+          stasheffTerm m a ⟨0, 1, 2, rfl, le_rfl⟩ d hd +
+        (sign (deg 2 - degOne)).toMul • stasheffTerm m a ⟨1, 1, 1, rfl, le_rfl⟩ d hd +
+        stasheffTerm m a ⟨2, 1, 0, rfl, le_rfl⟩ d hd +
+        (sign (deg 2 - degOne)).toMul • stasheffTerm m a ⟨0, 2, 1, rfl, one_le_two⟩ d hd +
+        stasheffTerm m a ⟨1, 2, 0, rfl, one_le_two⟩ d hd +
+        stasheffTerm m a ⟨0, 3, 0, rfl, by decide⟩ d hd := by
   rw [stasheffSum, signedStasheffSum, StasheffIndex.univ_three]
   repeat rw [Finset.sum_insert (by decide)]
   rw [Finset.sum_singleton]
