@@ -11,6 +11,7 @@ public import AInfinity.GradedLinearAlgebra
 public import AInfinity.GradedLinearQuiver
 public import AInfinity.MultilinearMap
 public import AInfinity.StasheffIndex
+public import AInfinity.FunctorShaped
 
 /-! # A∞ operations
 
@@ -27,15 +28,17 @@ categories and of linear categories, that vanish above arity two.
   linear map of degree `1`.
 * `AInfinityTheory.AInfinityOperation.ofBilinear`: a binary operation from a family of bilinear
   maps of degree `0`.
-* `AInfinityTheory.AInfinityOperation.ofArityLeTwo`: the family of operations with given unary
+* `AInfinityTheory.FunctorShaped.ofArityLeTwo`: the family of operations with given unary
   and binary operations that vanish in arity at least three.
 
 ## Implementation notes
 
-A family of higher compositions, not yet subject to any relations, is not bundled into a
-structure. Constructions that depend on one, such as the Stasheff sums, take it as an argument
-`m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X`. It is bundled
-with the Stasheff identities in `AInfinityCategory`.
+A family of higher compositions, not yet subject to any relations, is a functor-shaped map
+`m : FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2` over the identity, whose component
+`m.map X` on a composable string `X` is an `AInfinityOperation β R X`. Constructions that depend
+on such a family, such as the Stasheff sums, take it as an argument. It is bundled with the
+Stasheff identities in `AInfinityCategory`. `AInfinityOperation` is the type of the operations
+of a single arity, which `ofGradedLinearMap`, `ofBilinear` and `ofArityLeTwo` build.
 
 `ofGradedLinearMap` and `ofBilinear` take their inputs in terms of the hom spaces
 `(X →ᵍ[R] Y) p`, and hide both `ComposableHom` and the degree arithmetic
@@ -76,34 +79,40 @@ abbrev AInfinityOperation {n : ℕ} (X : Fin (n + 1) → Obj) :=
 
 end
 
-namespace AInfinityOperation
+/-! ### Operations vanishing above arity two -/
+
+namespace FunctorShaped
 
 variable [GradedLinearQuiver β R Obj]
 variable (m₁ : ∀ X : Fin (1 + 1) → Obj, AInfinityOperation β R X)
   (m₂ : ∀ X : Fin (2 + 1) → Obj, AInfinityOperation β R X)
 
 /-- The family of operations with unary operations `m₁` and binary operations `m₂`, and
-vanishing operations in every arity `n ≥ 3`. -/
-def ofArityLeTwo {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) : AInfinityOperation β R X :=
-  match n with
+vanishing operations in every arity `n ≥ 3`, as a functor-shaped map with `s = 2` over the
+identity. -/
+def ofArityLeTwo : FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2 where
+  map {n} [NeZero n] (X : Fin (n + 1) → Obj) := match n with
     | 1 => m₁ X
     | 2 => m₂ X
     | _ => 0
 
 @[simp]
-theorem ofArityLeTwo_one (X : Fin (1 + 1) → Obj) : ofArityLeTwo m₁ m₂ X = m₁ X :=
+theorem ofArityLeTwo_one (X : Fin (1 + 1) → Obj) : (ofArityLeTwo m₁ m₂).map X = m₁ X :=
   rfl
 
 @[simp]
-theorem ofArityLeTwo_two (X : Fin (2 + 1) → Obj) : ofArityLeTwo m₁ m₂ X = m₂ X :=
+theorem ofArityLeTwo_two (X : Fin (2 + 1) → Obj) : (ofArityLeTwo m₁ m₂).map X = m₂ X :=
   rfl
 
 theorem ofArityLeTwo_eq_zero {n : ℕ} [NeZero n] (h₁ : n ≠ 1) (h₂ : n ≠ 2)
-    (X : Fin (n + 1) → Obj) : ofArityLeTwo m₁ m₂ X = 0 := by
-  unfold ofArityLeTwo
-  split <;> simp_all
+    (X : Fin (n + 1) → Obj) : (ofArityLeTwo m₁ m₂).map X = 0 := by
+  rcases n with _ | _ | _ | n
+  · exact absurd rfl (NeZero.ne 0)
+  · contradiction
+  · contradiction
+  · rfl
 
-end AInfinityOperation
+end FunctorShaped
 
 end Semiring
 

@@ -6,7 +6,7 @@ Authors: Zhan Shi, Marco David
 module
 
 public import AInfinity.CompositionGather
-public import AInfinity.FunctorComposition.Defs
+public import AInfinity.Stasheff
 
 /-! # Associativity of the composition of functor-shaped maps
 

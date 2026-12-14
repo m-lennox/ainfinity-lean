@@ -6,8 +6,12 @@ Authors: Zhan Shi, Marco David
 module
 
 public import Mathlib.Algebra.Module.BigOperators
-public import AInfinity.AInfinityOperation
 public import AInfinity.Composition
+public import AInfinity.GradedLinearQuiver
+public import AInfinity.Grading
+public import AInfinity.GradedLinearAlgebra
+public import AInfinity.StasheffIndex
+public import AInfinity.MultilinearMap
 
 /-! # Functor-shaped maps
 
@@ -34,8 +38,6 @@ of degree (s - n) · 1, for a fixed integer `s`.
   m' of an A∞-category, m' ∘ F is the right-hand side of the A∞-functor equation of `F`.
 * `AInfinityTheory.FunctorShaped.id`: the identity, with `s = 1`: its unary component
   is the identity and its other components vanish.
-* `AInfinityTheory.FunctorShaped.ofAInfinityOperation`: a family of higher compositions mₙ,
-  as a functor-shaped map with `s = 2`.
 
 Functor-shaped maps over `obj` and `degMap` of a fixed degree `s` form an additive
 commutative group, with componentwise operations.
@@ -71,7 +73,7 @@ equalities in one type and can be used to rewrite.
 A term of a composite is described by a composition `c` of `n` and a choice
 `P : Fin c.length → Σ u : ℤ, FunctorShaped R f φ u` of a functor-shaped map,
 together with its degree, for each block of `c`. For Φ ∘ F the choice is constant; the marked
-composite Φ ∘ (F | D) of `AInfinity.FunctorComposition.Defs` chooses `D` on one block.
+composite Φ ∘ (F | D) of `AInfinity.Stasheff` chooses `D` on one block.
 
 Terms are defined in any degree `d` equal to their degree, with a proof of the equality as an
 argument, as for `stasheffTerm`. Every definition that transports along equalities of objects or
@@ -527,29 +529,6 @@ theorem id_comp (F : FunctorShaped R f φ 1) :
 end IdComp
 
 end Identity
-
-end FunctorShaped
-
-/-! ### Higher compositions as functor-shaped maps -/
-
-namespace FunctorShaped
-
-variable {β : Type*} [AddCommGroup β] [Grading β] {R : Type*} [Semiring R] {Obj : Type*}
-  [GradedLinearQuiver β R Obj]
-
-/-- A family of higher compositions mₙ, of degree 2 - n, as a functor-shaped map with `s = 2`
-over the identity. -/
-def ofAInfinityOperation
-    (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X) :
-    FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2 where
-  map X := m X
-
-@[simp]
-lemma ofAInfinityOperation_map
-    (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X)
-    {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) :
-    (ofAInfinityOperation m).map X = m X :=
-  rfl
 
 end FunctorShaped
 

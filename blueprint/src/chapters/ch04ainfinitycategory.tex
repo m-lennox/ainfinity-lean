@@ -8,7 +8,7 @@
 \lean{AInfinityTheory.AInfinityCategory}
 \label{AInfinityTheory.AInfinityCategory}
 \leanok
-\uses{AInfinityTheory.GradedLinearQuiver, AInfinityTheory.AInfinityOperation, AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero}
+\uses{AInfinityTheory.GradedLinearQuiver, AInfinityTheory.FunctorShaped, AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero}
 An \Ainf{}-category over $R$ with object type $\mathrm{Obj}$ consists of a graded $R$-linear
 quiver
 \[
@@ -18,12 +18,13 @@ together with \Ainf{}-operations
 \[
   m_n : \Hom(X_0, X_1) \otimes \dots \otimes \Hom(X_{n-1}, X_n) \to \Hom(X_0, X_n)
 \]
-of degree $(2-n) \cdot \mathbf{1}$ for every positive arity $n \geq 1$, satisfying the
-Stasheff identities in every positive arity.
+of degree $(2-n) \cdot \mathbf{1}$ for every positive arity $n \geq 1$, that is, a
+functor-shaped map $m$ of degree $2$ over the identity, satisfying the Stasheff identities in
+every positive arity.
 \end{definition}
 
 \begin{proposition}[\Ainf{}-categories with vanishing higher operations]
-\lean{AInfinityTheory.AInfinityOperation.ofArityLeTwo, AInfinityTheory.AInfinityCategory.ofArityLeTwo}
+\lean{AInfinityTheory.FunctorShaped.ofArityLeTwo, AInfinityTheory.AInfinityCategory.ofArityLeTwo}
 \label{AInfinityTheory.AInfinityCategory.ofArityLeTwo}
 \leanok
 \uses{AInfinityTheory.AInfinityCategory, AInfinityTheory.stasheffSum}
@@ -84,29 +85,8 @@ the identity into $(ab)c = a(bc)$, the associativity of composition.
 
 The source and target of an \Ainf{}-functor may be graded by different
 gradings $\beta$ and $\beta'$; the functor then carries a homomorphism of
-gradings $\beta \to \beta'$ along which degrees are translated.
-
-\begin{definition}[Functor-shaped map]
-\lean{AInfinityTheory.FunctorShaped, AInfinityTheory.FunctorShaped.ofAInfinityOperation, AInfinityTheory.FunctorShaped.id}
-\label{AInfinityTheory.FunctorShaped}
-\leanok
-\uses{AInfinityTheory.GradedLinearQuiver, AInfinityTheory.GradingHom, AInfinityTheory.GradedMultilinearMap}
-Let $s$ be an integer. Fix graded $R$-linear quivers graded by $\beta$ and by $\beta'$, a map $f$
-between their objects, and a homomorphism of gradings $\beta \to \beta'$. A functor-shaped
-map $\Phi$ of degree $s$ over $f$ consists of, for every positive arity $n$ and every string of
-objects $X_0,\dots,X_n$, a graded multilinear map
-\[
-  \Phi_n : \Hom(X_0,X_1) \otimes \cdots \otimes \Hom(X_{n-1},X_n) \to \Hom(f X_0, f X_n)
-\]
-of degree $(s-n) \cdot \mathbf{1}$, where a degree $b \in \beta$ on the left corresponds to its
-image in $\beta'$ on the right. No relations are imposed. In reduced degrees, every $\Phi_n$ has
-degree $s - 1$.
-
-A family of \Ainf{}-operations $m_n$, of degree $(2-n) \cdot \mathbf{1}$, form a
-functor-shaped map of degree $2$ over the identity. The identity $\mathbb{1}$ is the
-functor-shaped map of degree $1$ over the identity whose unary component is the identity
-and whose other components vanish.
-\end{definition}
+gradings $\beta \to \beta'$ along which degrees are translated. Its components form a
+functor-shaped map of degree $1$ (Definition~\ref{AInfinityTheory.FunctorShaped}).
 
 \begin{definition}[\Ainf{}-functor data]
 \lean{AInfinityTheory.AInfinityFunctorData, AInfinityTheory.AInfinityFunctorData.homMap}
@@ -125,36 +105,30 @@ of degree $(1-n) \cdot \mathbf{1}$. No relations are imposed.
 \end{definition}
 
 \begin{definition}[Composition of functor-shaped maps]
-\lean{AInfinityTheory.FunctorShaped.comp, AInfinityTheory.FunctorShaped.compMarked, AInfinityTheory.AInfinityFunctorData.comp}
+\lean{AInfinityTheory.FunctorShaped.comp, AInfinityTheory.AInfinityFunctorData.comp}
 \label{AInfinityTheory.FunctorShaped.comp}
 \leanok
 \uses{AInfinityTheory.FunctorShaped, AInfinityTheory.AInfinityFunctorData}
-Let $\Phi$ be a functor-shaped map of degree $s$ over $g$, and let $F$, of degree $1$,
-and $D$, of degree $2$, be functor-shaped maps over the same map $f$, such that the target
-of $f$ is the source of $g$. The composite $\Phi \circ F$ is the functor-shaped
-map of degree $s$ over $g \circ f$ with components
+Let $\Phi$ be a functor-shaped map of degree $s$ over $g$, and let $F$ be a functor-shaped map
+of degree $1$ over $f$, such that the target of $f$ is the source of $g$. The composite
+$\Phi \circ F$ is the functor-shaped map of degree $s$ over $g \circ f$ with components
 \[
   (\Phi \circ F)_n(a_1,\dots,a_n) = \sum_{i_1 + \cdots + i_k = n}
   \Phi_k\bigl(F_{i_1}(a_1,\dots,a_{i_1}),\dots,F_{i_k}(a_{n-i_k+1},\dots,a_n)\bigr),
 \]
-summed over all compositions of $n$ into positive parts. The composite $\Phi \circ (F \mid D)$ is
-the functor-shaped map of degree $s + 1$ over $g \circ f$ with components
-\[
-  (\Phi \circ (F \mid D))_n(a_1,\dots,a_n) = \sum_{i_1 + \cdots + i_k = n}\ \sum_{j = 1}^{k}
-  (-1)^{\|a_{i_1 + \cdots + i_j + 1}\| + \cdots + \|a_n\|}\,
-  \Phi_k\bigl(F_{i_1}(\dots),\dots,D_{i_j}(\dots),\dots,F_{i_k}(\dots)\bigr),
-\]
-in which the $j$-th input of $\Phi_k$ is the value of $D$, instead of $F$, on the $j$-th block.
-The composite $\Phi \circ F$ is linear in $\Phi$ and polynomial in $F$, and
-$\Phi \circ (F \mid D)$ is its derivative at $F$ in the direction $D$. The composite $G \circ F$
-of \Ainf{}-functor data has the composite of the components of $G$ and of $F$ as its components.
+summed over all compositions of $n$ into positive parts. The composite $\Phi \circ F$ is linear
+in $\Phi$ and polynomial in $F$. Its derivative at $F$ in the direction of a functor-shaped
+map $D$ of degree $2$ over $f$ is the marked composite $\Phi \circ (F \mid D)$ of
+Definition~\ref{AInfinityTheory.FunctorShaped.compMarked}.
+The composite $G \circ F$ of \Ainf{}-functor data has the composite of the components of $G$ and
+of $F$ as its components.
 \end{definition}
 
 \begin{definition}[\Ainf{}-functor equations]
 \lean{AInfinityTheory.AInfinityFunctorData.mapCompSum, AInfinityTheory.AInfinityFunctorData.compMapSum, AInfinityTheory.AInfinityFunctor.mapCompSum_eq_compMapSum, AInfinityTheory.AInfinityFunctorData.compMapSum_eq_comp_map_v, AInfinityTheory.AInfinityFunctorData.mapCompSum_eq_compMarked_map_v, AInfinityTheory.AInfinityFunctor.compMarked_id_eq_comp}
 \label{AInfinityTheory.AInfinityFunctor.mapCompSum_eq_compMapSum}
 \leanok
-\uses{AInfinityTheory.AInfinityFunctorData, AInfinityTheory.AInfinityOperation, AInfinityTheory.signedStasheffSum, AInfinityTheory.targetDeg, AInfinityTheory.FunctorShaped.comp}
+\uses{AInfinityTheory.AInfinityFunctorData, AInfinityTheory.FunctorShaped.compMarked_id_map_v_apply, AInfinityTheory.signedStasheffSum, AInfinityTheory.targetDeg, AInfinityTheory.FunctorShaped.comp}
 Fix families of \Ainf{}-operations $m$ on the source and $m'$ on the target. For composable
 inputs $a_1,\dots,a_n$, the left-hand side of the arity-$n$ functor equation is
 the signed Stasheff sum
@@ -168,8 +142,8 @@ of $n$ into positive parts, of
   m'_k\bigl(\varphi_{i_1}(a_1,\dots,a_{i_1}),\dots,\varphi_{i_k}(a_{n-i_k+1},\dots,a_n)\bigr).
 \]
 The right-hand side is the value of the composite $m' \circ F$, and the left-hand side is the
-value of the composite $F \circ (\mathbb{1} \mid m)$: its terms vanish unless all blocks other
-than the marked one have size one. So the functor equations read
+value of the composite $F \circ (\mathbb{1} \mid m)$, by
+Lemma~\ref{AInfinityTheory.FunctorShaped.compMarked_id_map_v_apply}. So the functor equations read
 $F \circ (\mathbb{1} \mid m) = m' \circ F$. There is no sign on the right-hand side, since in
 reduced degrees every
 $\varphi_i$ has degree $0$. Both sides lie in $\Hom(FX_0,FX_n)$, in the image under
@@ -192,7 +166,7 @@ categories.
 \lean{AInfinityTheory.FunctorShaped.comp_assoc, AInfinityTheory.FunctorShaped.compMarked_comp, AInfinityTheory.FunctorShaped.comp_compMarked, AInfinityTheory.FunctorShaped.comp_id, AInfinityTheory.FunctorShaped.id_comp}
 \label{AInfinityTheory.FunctorShaped.comp_assoc}
 \leanok
-\uses{AInfinityTheory.FunctorShaped.comp}
+\uses{AInfinityTheory.FunctorShaped.comp, AInfinityTheory.FunctorShaped.compMarked}
 Let $\Phi$ be a functor-shaped map, let $G$ and $F$ have degree $1$ and $E$ and $D$ have
 degree $2$, with $E$ over the same map as $G$ and $D$ over the same map as $F$, composable in
 this order. Then

@@ -7,7 +7,6 @@ import AInfinity.CompositionGather
 import AInfinity.DG
 import AInfinity.FunctorComposition.Assoc
 import AInfinity.FunctorComposition.Basic
-import AInfinity.FunctorComposition.Defs
 import AInfinity.FunctorComposition.FunctorEquation
 import AInfinity.FunctorComposition.OuterComposition
 import AInfinity.FunctorComposition.Signs

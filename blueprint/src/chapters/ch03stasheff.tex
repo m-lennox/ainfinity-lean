@@ -43,6 +43,48 @@ $(d_0,\dots,d_{n-1})$ its component lands in any degree equal to the operation
 target degree.
 \end{definition}
 
+\begin{definition}[Functor-shaped map]
+\lean{AInfinityTheory.FunctorShaped, AInfinityTheory.FunctorShaped.id}
+\label{AInfinityTheory.FunctorShaped}
+\leanok
+\uses{AInfinityTheory.GradedLinearQuiver, AInfinityTheory.GradingHom, AInfinityTheory.GradedMultilinearMap}
+Let $s$ be an integer. Fix graded $R$-linear quivers graded by $\beta$ and by $\beta'$, a map $f$
+between their objects, and a homomorphism of gradings $\beta \to \beta'$. A functor-shaped
+map $\Phi$ of degree $s$ over $f$ consists of, for every positive arity $n$ and every string of
+objects $X_0,\dots,X_n$, a graded multilinear map
+\[
+  \Phi_n : \Hom(X_0,X_1) \otimes \cdots \otimes \Hom(X_{n-1},X_n) \to \Hom(f X_0, f X_n)
+\]
+of degree $(s-n) \cdot \mathbf{1}$, where a degree $b \in \beta$ on the left corresponds to its
+image in $\beta'$ on the right. No relations are imposed. In reduced degrees, every $\Phi_n$ has
+degree $s - 1$.
+
+A family of \Ainf{}-operations $m_n$, of degree $(2-n) \cdot \mathbf{1}$, is by definition a
+functor-shaped map of degree $2$ over the identity. The identity $\mathbb{1}$ is the
+functor-shaped map of degree $1$ over the identity whose unary component is the identity
+and whose other components vanish.
+\end{definition}
+
+\begin{definition}[Marked composite]
+\lean{AInfinityTheory.FunctorShaped.pick, AInfinityTheory.FunctorShaped.compMarked}
+\label{AInfinityTheory.FunctorShaped.compMarked}
+\leanok
+\uses{AInfinityTheory.FunctorShaped}
+Let $\Phi$ be a functor-shaped map of degree $s$ over $g$, and let $F$, of degree $1$,
+and $D$, of degree $2$, be functor-shaped maps over the same map $f$, such that the target
+of $f$ is the source of $g$. The marked composite $\Phi \circ (F \mid D)$ is the functor-shaped
+map of degree $s + 1$ over $g \circ f$ with components
+\[
+  (\Phi \circ (F \mid D))_n(a_1,\dots,a_n) = \sum_{i_1 + \cdots + i_k = n}\ \sum_{j = 1}^{k}
+  (-1)^{\|a_{i_1 + \cdots + i_j + 1}\| + \cdots + \|a_n\|}\,
+  \Phi_k\bigl(F_{i_1}(\dots),\dots,D_{i_j}(\dots),\dots,F_{i_k}(\dots)\bigr),
+\]
+summed over all compositions of $n$ into positive parts and all blocks $j$, in which the $j$-th
+input of $\Phi_k$ is the value of $D$, instead of $F$, on the $j$-th block. It is linear in
+$\Phi$ and in $D$, and it is the derivative at $F$ in the direction $D$ of the composite
+$\Phi \circ F$ of Definition~\ref{AInfinityTheory.FunctorShaped.comp}.
+\end{definition}
+
 \begin{definition}[Stasheff index]
 \lean{AInfinityTheory.StasheffIndex}
 \label{AInfinityTheory.StasheffIndex}
@@ -59,12 +101,16 @@ nonempty interval of inputs fed to the inner operation.
 \lean{AInfinityTheory.stasheffTerm}
 \label{AInfinityTheory.stasheffTerm}
 \leanok
-\uses{AInfinityTheory.GradedLinearQuiver.ComposableHom, AInfinityTheory.AInfinityOperation, AInfinityTheory.StasheffIndex, AInfinityTheory.targetDeg}
-Fix a family $m$ of \Ainf{}-operations. For a Stasheff index $(r,s,t)$ of arity $n$, the
-indexed Stasheff term is obtained by first applying the inner $s$-ary operation in
-positions $r,\dots,r+s-1$ and then applying the outer $(r+1+t)$-ary operation to
-the collapsed string. It lies in $\Hom(X_0,X_n)$ in any degree equal to the
-Stasheff target degree.
+\uses{AInfinityTheory.GradedLinearQuiver.ComposableHom, AInfinityTheory.FunctorShaped, AInfinityTheory.StasheffIndex, AInfinityTheory.targetDeg}
+Let $G$ be a functor-shaped map of degree $s$ over $g$, and $D$ a functor-shaped map of degree
+$2$ over the identity. For a Stasheff index $(r,s',t)$ of arity $n$, the indexed Stasheff term is
+\[
+  G_{r+1+t}\bigl(a_1,\dots,a_r,\, D_{s'}(a_{r+1},\dots,a_{r+s'}),\, a_{r+s'+1},\dots,a_n\bigr),
+\]
+obtained by first applying the inner map $D_{s'}$ in positions $r,\dots,r+s'-1$ and then the
+outer map $G_{r+1+t}$ to the collapsed string. It lies in $\Hom(gX_0,gX_n)$, in the image of any
+degree equal to the output degree of a map of degree $s + 1$. For $G = D = m$ a family of
+\Ainf{}-operations, it lies in any degree equal to the Stasheff target degree.
 \end{definition}
 
 \begin{definition}[Stasheff sign]
@@ -98,23 +144,48 @@ with the Stasheff sign of each index. Both the Stasheff identities and the
 \Ainf{}-functor equations are sums of this form.
 \end{definition}
 
+\begin{lemma}[Marked composite with the identity]
+\lean{AInfinityTheory.FunctorShaped.compMarked_id_map_v_apply}
+\label{AInfinityTheory.FunctorShaped.compMarked_id_map_v_apply}
+\leanok
+\uses{AInfinityTheory.FunctorShaped.compMarked, AInfinityTheory.stasheffTerm, AInfinityTheory.signedStasheffSum}
+Let $G$ be a functor-shaped map and $D$ a functor-shaped map of degree $2$ over the identity.
+Then $(G \circ (\mathbb{1} \mid D))_n(a_1,\dots,a_n)$ is the signed Stasheff sum of the indexed
+Stasheff terms of $G$ and $D$:
+\[
+  (G \circ (\mathbb{1} \mid D))_n(a_1,\dots,a_n) = \sum_{r+s+t=n,\ s\geq 1}
+  (-1)^{\|a_{r+s+1}\| + \cdots + \|a_n\|}\,
+  G_{r+1+t}\bigl(a_1,\dots,a_r,\, D_s(a_{r+1},\dots,a_{r+s}),\, a_{r+s+1},\dots,a_n\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+\leanok
+Since $\mathbb{1}$ vanishes in arities other than one, a term of $G \circ (\mathbb{1} \mid D)$
+vanishes unless all blocks other than the marked one have size one. These compositions with a
+marked block are the outer compositions of the Stasheff indices: $(r,s,t)$ gives $r$ blocks of
+size one, the marked block of size $s$, and $t$ blocks of size one. On them, the sign of the
+marked composite is the Stasheff sign, and the term is the indexed Stasheff term.
+\end{proof}
+
 \begin{definition}[Indexed Stasheff sum]
-\lean{AInfinityTheory.stasheffSum}
+\lean{AInfinityTheory.stasheffSum, AInfinityTheory.stasheffSum_eq_signedStasheffSum}
 \label{AInfinityTheory.stasheffSum}
 \leanok
-\uses{AInfinityTheory.stasheffTerm, AInfinityTheory.signedStasheffSum, AInfinityTheory.targetDeg}
-The arity-$n$ Stasheff sum is the signed Stasheff sum of the indexed Stasheff terms
-over all Stasheff indices of arity $n$, that is, of all valid composites of an inner
-operation followed by an outer operation. It lies in $\Hom(X_0,X_n)$ in any degree
-equal to the Stasheff target degree.
+\uses{AInfinityTheory.FunctorShaped.compMarked, AInfinityTheory.FunctorShaped.compMarked_id_map_v_apply, AInfinityTheory.targetDeg}
+Let $m$ be a family of \Ainf{}-operations. The arity-$n$ Stasheff sum is the value
+$(m \circ (\mathbb{1} \mid m))_n(a_1,\dots,a_n)$ of the marked composite. By the previous lemma,
+it is the signed Stasheff sum of the indexed Stasheff terms over all Stasheff indices of
+arity $n$, that is, of all valid composites of an inner operation followed by an outer
+operation. It lies in $\Hom(X_0,X_n)$ in any degree equal to the Stasheff target degree.
 \end{definition}
 
 \begin{definition}[Indexed Stasheff identities]
-\lean{AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero}
+\lean{AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero, AInfinityTheory.FunctorShaped.compMarked_id_self_eq_zero_iff}
 \label{AInfinityTheory.AInfinityCategory.stasheffSum_eq_zero}
 \leanok
 \uses{AInfinityTheory.stasheffSum}
 A family of \Ainf{}-operations satisfies the Stasheff identities if every
 indexed Stasheff sum vanishes, for every positive arity, string of objects, choice of
-input degrees and composable inputs.
+input degrees and composable inputs; equivalently, if $m \circ (\mathbb{1} \mid m) = 0$.
 \end{definition}

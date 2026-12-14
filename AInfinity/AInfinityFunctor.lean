@@ -52,7 +52,8 @@ happens in `β`, and φₙ is only ever evaluated in target degrees of the form
 Both sides of the functor equation are stated pointwise on composable inputs
 a₁, …, aₙ of degrees `deg`, in degree `degMap d` for any `d` equal to the degree
 `targetDeg 2 deg` of mₙ(a₁, …, aₙ), as for `stasheffSum`. The left-hand side is
-a `signedStasheffSum`, like the Stasheff sum. The decompositions i₁ + ⋯ + iₖ = n on the
+a `signedStasheffSum` of the terms `stasheffTerm F.homMap m`, like the Stasheff sum, which is
+that of the terms `stasheffTerm m m`. The decompositions i₁ + ⋯ + iₖ = n on the
 right-hand side are Mathlib's `Composition n`, and its terms are the terms
 `FunctorShaped.compTerm` of the composite m' ∘ F. Changes of objects are transported
 with `homCongr`.
@@ -82,20 +83,6 @@ open GradedLinearQuiver
 
 variable {n : ℕ}
 
-section Degrees
-
-variable {β : Type*} [AddCommGroup β] [Grading β]
-variable (deg : Fin n → β)
-
-/-- The term of the left-hand side of the functor equation indexed by p = (r, s, t), in which
-the functor component of arity r + 1 + t is applied to the inner output and the remaining
-inputs, has the degree of mₙ(a₁, …, aₙ). -/
-lemma targetDeg_stasheffDegOut (p : StasheffIndex n) :
-    targetDeg 1 (stasheffDegOut deg p) = targetDeg 2 deg :=
-  targetDeg_stasheffDegOut_of_add_eq deg p one_add_one_eq_two
-
-end Degrees
-
 /-- The data of an A∞-functor between graded `R`-linear quivers: a map on objects, a
 homomorphism of gradings and, for each n ≥ 1, a functor component φₙ of degree
 1 - n, landing in the hom spaces of the target in the translated degrees.
@@ -121,28 +108,20 @@ section Operations
 
 variable [GradedLinearQuiver β R Obj] [GradedLinearQuiver β' R Obj']
 variable (F : AInfinityFunctorData β β' R Obj Obj')
-variable (m : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj), AInfinityOperation β R X)
-variable (m' : ∀ {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj'), AInfinityOperation β' R X)
+variable (m : FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2)
+variable (m' : FunctorShaped R (fun X : Obj' ↦ X) (GradingHom.id β') 2)
 variable {X : Fin (n + 1) → Obj} {deg : Fin n → β}
 variable (a : ∀ i : Fin n, ComposableHom β R X i (deg i))
 
 /-! ### The left-hand side of the functor equation -/
 
-/-- The term of the left-hand side of the functor equation indexed by p = (r, s, t): the
-functor component of arity r + 1 + t applied to the first r inputs, the inner output
-mₛ(…) and the last t inputs, in degree `F.degMap d` for any `d` equal to the degree of
-mₙ(a₁, …, aₙ). -/
-def mapCompTerm (p : StasheffIndex n) (d : β) (hd : targetDeg 2 deg = d) :
-    (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
-  homCongr R (by simp) (by simp) rfl
-    ((F.homMap.map (stasheffObjOut X p)).v (stasheffDegOut deg p) d
-      ((targetDeg_stasheffDegOut deg p).trans hd) (stasheffInputsOut m a p))
-
 /-- The left-hand side of the arity-n functor equation, with the Koszul signs of the Stasheff
-identities, in degree `F.degMap d` for any `d` equal to the degree of mₙ(a₁, …, aₙ). -/
+identities, in degree `F.degMap d` for any `d` equal to the degree of mₙ(a₁, …, aₙ). Its term
+indexed by p = (r, s, t) is `stasheffTerm F.homMap m a p`, the functor component of arity
+r + 1 + t applied to the first r inputs, the inner output mₛ(…) and the last t inputs. -/
 def mapCompSum (d : β) (hd : targetDeg 2 deg = d) :
     (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
-  signedStasheffSum deg fun p ↦ F.mapCompTerm m a p d hd
+  signedStasheffSum deg fun p ↦ stasheffTerm F.homMap m a p one_add_one_eq_two d hd
 
 /-! ### The right-hand side of the functor equation -/
 
@@ -152,7 +131,7 @@ components on the k blocks of c, in degree `F.degMap d` for any `d` equal to the
 mₙ(a₁, …, aₙ). It is the term of the composite m' ∘ F indexed by c. -/
 def compMapTerm [NeZero n] (c : Composition n) (d : β) (hd : targetDeg 2 deg = d) :
     (F.obj (X 0) →ᵍ[R] F.obj (X (Fin.last n))) (F.degMap d) :=
-  (FunctorShaped.ofAInfinityOperation m').compTerm a c
+  m'.compTerm a c
     (fun _ ↦ ⟨1, F.homMap⟩) (F.degMap d)
     (FunctorShaped.comp_deg F.degMap (GradingHom.id β') deg c hd)
 

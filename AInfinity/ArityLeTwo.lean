@@ -6,6 +6,7 @@ Authors: Zhan Shi
 module
 
 public import AInfinity.AInfinityCategory
+public import AInfinity.AInfinityOperation
 
 /-! # A∞-categories with vanishing higher operations
 
@@ -24,10 +25,10 @@ least 3, and vanishes.
 
 ## Implementation notes
 
-These operations, `AInfinityOperation.ofArityLeTwo` applied to `f` and `g` (written `𝐦` in
-this file), read a composable string of objects `X` only at `X 0`, `X 1` and `X 2`. Hence, for
-a concrete index triple, a Stasheff term is definitionally an expression in `f` and `g`. The hypotheses of
-`AInfinityCategory.ofArityLeTwo` are stated in exactly the form produced by
+These operations, `FunctorShaped.ofArityLeTwo` applied to `f` and `g` (written `𝐦` in this
+file), read a composable string of objects `X` only at `X 0`, `X 1` and `X 2`. Hence, for a
+concrete index triple, a Stasheff term is definitionally an expression in `f` and `g`. The
+hypotheses of `AInfinityCategory.ofArityLeTwo` are stated in exactly the form produced by
 `stasheffSum_arity_one`, `stasheffSum_arity_two` and `stasheffSum_arity_three`, with all
 intermediate degrees free and constrained by equations, so that they apply without any
 transport. As in Mathlib's `CochainComplex.HomComplex.Cochain.comp_assoc`, there is exactly one
@@ -73,15 +74,15 @@ variable {β : Type v} [AddCommGroup β] [Grading β] {R : Type u} [CommSemiring
 
 -- The higher compositions with differential m₁ given by the graded linear maps `f`,
 -- composition m₂ given by the bilinear maps `g`, and mₙ = 0 for n ≥ 3.
-local notation "𝐦" => AInfinityOperation.ofArityLeTwo
+local notation "𝐦" => FunctorShaped.ofArityLeTwo
   (fun X ↦ AInfinityOperation.ofGradedLinearMap (f (X 0) (X 1)))
   (fun X ↦ AInfinityOperation.ofBilinear (g (X 0) (X 1) (X 2)))
 
 namespace AInfinityCategory.ofArityLeTwo
 
 lemma m_eq_zero {k : ℕ} [NeZero k] (hk : k ∉ ({1, 2} : Set ℕ)) (X : Fin (k + 1) → Obj) :
-    𝐦 X = 0 :=
-  AInfinityOperation.ofArityLeTwo_eq_zero _ _ (by simp_all) (by simp_all) X
+    𝐦.map X = 0 :=
+  FunctorShaped.ofArityLeTwo_eq_zero _ _ (by simp_all) (by simp_all) X
 
 include differential_differential in
 /-- The arity-one Stasheff identity holds as soon as the differential squares to zero. -/
@@ -116,7 +117,7 @@ lemma stasheffSum_eq_zero_of_arity_three {X : Fin (3 + 1) → Obj} {deg : Fin 3 
 
 /-- The Stasheff identities hold in every arity n ≥ 4: each Stasheff term involves an
 operation of arity at least 3, which vanishes. -/
-lemma stasheffSum_eq_zero_of_four_le {n : ℕ} (hn : 4 ≤ n) {X : Fin (n + 1) → Obj}
+lemma stasheffSum_eq_zero_of_four_le {n : ℕ} [NeZero n] (hn : 4 ≤ n) {X : Fin (n + 1) → Obj}
     {deg : Fin n → β} (a : ∀ i : Fin n, ComposableHom β R X i (deg i)) {d : β}
     (hd : targetDeg 3 deg = d) :
     stasheffSum 𝐦 a d hd = 0 :=

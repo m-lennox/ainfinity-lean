@@ -99,14 +99,11 @@ namespace AInfinityFunctor
 variable [AInfinityCategory β R Obj] [AInfinityCategory β' R Obj'] [AInfinityCategory β'' R Obj'']
   [AInfinityCategory β''' R Obj''']
 
-/-! The operations of the A∞-categories, as functor-shaped maps. -/
+/-! The operations of the three A∞-categories, with their implicit arguments fixed. -/
 
-local notation "𝐦" =>
-  FunctorShaped.ofAInfinityOperation (AInfinityCategory.m (β := β) (R := R) (Obj := Obj))
-local notation "𝐦'" =>
-  FunctorShaped.ofAInfinityOperation (AInfinityCategory.m (β := β') (R := R) (Obj := Obj'))
-local notation "𝐦''" =>
-  FunctorShaped.ofAInfinityOperation (AInfinityCategory.m (β := β'') (R := R) (Obj := Obj''))
+local notation "𝐦" => AInfinityCategory.m (β := β) (R := R) (Obj := Obj)
+local notation "𝐦'" => AInfinityCategory.m (β := β') (R := R) (Obj := Obj')
+local notation "𝐦''" => AInfinityCategory.m (β := β'') (R := R) (Obj := Obj'')
 
 /-! ### The functor equations as equalities of functor-shaped maps -/
 

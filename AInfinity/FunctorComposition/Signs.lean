@@ -13,7 +13,7 @@ public import AInfinity.FunctorComposition.OuterComposition
 The Koszul sign `stasheffSign` of an index triple q = (r, s, t) is the sign of the inputs after
 the inner operation. This file introduces the Koszul sign `tailSign deg N` of the inputs from
 position `N` on, so that `stasheffSign deg q = tailSign deg (q.r + q.s)`. It is the sign of the
-terms of the composite Φ ∘ (F | D) of `AInfinity.FunctorComposition.Defs`.
+terms of the composite Φ ∘ (F | D) of `AInfinity.Stasheff`.
 
 ## Main definitions
 

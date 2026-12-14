@@ -18,6 +18,12 @@ satisfying the Stasheff identities.
 * `AInfinityTheory.AInfinityCategory β R Obj`: a graded `R`-linear quiver with higher
   compositions `m` satisfying the Stasheff identities.
 
+## Implementation notes
+
+The higher compositions are a functor-shaped map `m` with `s = 2` over the identity. The
+Stasheff sum of `m` is the value of the marked composite m ∘ (𝟙 | m), so the Stasheff identities
+state that m ∘ (𝟙 | m) = 0 (`FunctorShaped.compMarked_id_self_eq_zero_iff`).
+
 ## References
 
 * P. Seidel, *Fukaya categories and Picard–Lefschetz theory*, Zurich Lectures in Advanced
@@ -42,8 +48,9 @@ composable string of objects `X`, a higher composition mₙ of degree 2 - n from
 hom spaces to the hom space from `X 0` to `X (Fin.last n)`, satisfying the Stasheff identities
 in every arity. -/
 class AInfinityCategory extends GradedLinearQuiver β R Obj where
-  /-- The higher compositions mₙ. -/
-  m {n : ℕ} [NeZero n] (X : Fin (n + 1) → Obj) : AInfinityOperation β R X
+  /-- The higher compositions mₙ, of degree 2 - n, as a functor-shaped map with `s = 2` over
+  the identity. -/
+  m : FunctorShaped R (fun X : Obj ↦ X) (GradingHom.id β) 2
   /-- The higher compositions satisfy the Stasheff identities: in every arity `n ≥ 1`, the
   Stasheff sum of any composable string of morphisms vanishes. -/
   stasheffSum_eq_zero {n : ℕ} [NeZero n] {X : Fin (n + 1) → Obj} {deg : Fin n → β}
